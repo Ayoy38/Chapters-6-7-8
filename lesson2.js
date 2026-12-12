@@ -250,6 +250,7 @@ function applyScene(QS, bank, doneFn, bgName){
   }
   show();
 }
+SCENES.g1=()=>{ applyScene(GENERAL_QUESTIONS,[],()=>modal('<p class="say">Well done! 🏆</p><p class="med">You finished the General Exercise.</p>',[['Lessons',()=>go('lessons'),'green']],800),'bg_apply'); button('⬅ Lessons',{cls:'small blue',left:30,top:24},()=>go('lessons')); };
 SCENES.s26=S2(5,()=>applyScene(L2_QUESTIONS,[],()=>{ complete2('s26'); go('s27'); }));
 
 /* ============ 7. EGYPT'S WISDOM (Enrichment) ============ */
@@ -259,10 +260,10 @@ SCENES.s27=S2(6,()=>{
   const info=el('div','card',$scene,'<p class="med">Tap each card to learn more.</p>'); css(info,{left:480,top:100,width:760,padding:'10px 20px'});
   const CARDS=[
     {k:'f',x:190,pic:'felucca_card_image',label:'⛵ The Felucca',h:420,
-      pts:['The felucca is a traditional sailboat on the Nile River.','It depends on wind power for movement.','Its sail catches moving air (wind), which pushes the boat forward.','Changing the direction of the sail helps control the boat\'s movement.'],
+      pts:['The felucca is a traditional sailboat that travels on the Nile River and depends on wind power in its movement by 100%.','Its sail catches moving air (wind), which pushes the boat forward.','By changing the direction of the sail, the direction of the wind\'s push is controlled, so the boat moves in the needed direction.'],
       energy:'Wind energy → Motion energy'},
     {k:'z',x:860,pic:'zafarana_card_image',label:'🌬 Zafarana Wind Power Plant',h:410,
-      pts:['It is located in the Zafarana area on Egypt\'s Red Sea coast.','It is a modern application of wind power.','It is one of the largest wind power plants in the world.','Its wind turbines change wind energy into electrical energy.'],
+      pts:['It is located in the Zafarana area on Egypt\'s Red Sea coast.','It is a modern application of wind power.','It is one of the largest wind power plants in the world.','Its turbines (giant fans) change wind energy into electrical energy.'],
       energy:'Wind energy → Electrical energy'}];
   CARDS.forEach(c=>{
     const b=el('button','choose',$scene); css(b,{left:c.x,top:200,width:560});

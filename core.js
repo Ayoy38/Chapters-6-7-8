@@ -171,7 +171,10 @@ SCENES.lessons=()=>{
   const soon=()=>{sfx.bad();toast('Coming soon!',false)};
   mk(150,250,620,280,'card_lesson1','▶ Lesson 1',()=>{sfx.click();go('opening')});
   mk(830,250,620,280,'card_lesson2','▶ Lesson 2',()=>{sfx.click();go(firstOpen2())});
-  mk(570,600,460,200,'card_exercise','🔒 General Exercise',soon,true);
+  mk(870,600,460,200,'card_exercise','▶ General Exercise',()=>{sfx.click();go('g1')});
+  const kb=el('button','choose',$scene); css(kb,{left:270,top:600,width:460});
+  kb.innerHTML='<div style="height:200px;border-radius:34px;border:7px solid #ffd21f;background:linear-gradient(135deg,#fff8e1,#ffd36b);box-shadow:0 14px 14px #0005;display:flex;align-items:center;justify-content:center;gap:16px;font-size:100px">🔑<div style="font-size:44px;font-weight:700;color:#0f4c96;text-align:left;line-height:1.1">Science<br>Keys</div></div><span>▶ Keys</span>';
+  kb.onclick=()=>{sfx.click();go('keys')};
   button('⬅ Chapters',{cls:'small blue',left:30,top:24},()=>go('chapters'));
 };
 SCENES.opening=()=>{
