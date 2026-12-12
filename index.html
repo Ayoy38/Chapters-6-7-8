@@ -5,16 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Wind Rush - Grade 4 Science</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="stage"></div>
+<div id="loader"><div class="lt">Wind Rush</div><div class="lb"><i></i></div><div class="lp">Loading... 0%</div></div>
 <div id="rotate">📱 Turn your device sideways</div>
+<script src="assets.js"></script>
 <script src="questions.js"></script>
 <script src="core.js"></script>
 <script src="stages1.js"></script>
 <script src="stages2.js"></script>
-<script>go('chapters')</script>
+<script src="lesson2.js"></script>
+<script>
+(function(){
+  const L=document.getElementById('loader'), bar=L.querySelector('i'), txt=L.querySelector('.lp'), keep=[]; let n=0, done=false;
+  const fin=()=>{ if(done) return; done=true; L.remove(); go('chapters'); loadRest(); };
+  const tick=()=>{ const p=Math.round(100*n/FIRST.length); bar.style.width=p+'%'; txt.textContent='Loading... '+p+'%'; };
+  const get=(f,cb)=>{ const i=new Image(); keep.push(i); i.onload=i.onerror=cb; i.src=f; };
+  function loadRest(){ let k=0; const next=()=>{ if(k<REST.length) get(REST[k++],next); }; next(); next(); next(); }
+  FIRST.forEach(f=>get(f,()=>{ n++; tick(); if(n>=FIRST.length) fin(); }));
+  setTimeout(fin,25000);
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
 </body>
 </html>

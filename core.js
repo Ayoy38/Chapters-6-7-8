@@ -170,7 +170,7 @@ SCENES.lessons=()=>{
   const mk=(x,y,w,h,pic,label,fn,locked)=>{ const b=el('button','choose'+(locked?' lock':''),$scene); css(b,{left:x,top:y,width:w}); const p=img(pic,0,0,w,b); css(p,{height:h,objectFit:'contain'}); el('span','',b,label); b.onclick=fn; };
   const soon=()=>{sfx.bad();toast('Coming soon!',false)};
   mk(150,250,620,280,'card_lesson1','▶ Lesson 1',()=>{sfx.click();go('opening')});
-  mk(830,250,620,280,'card_lesson2','🔒 Lesson 2',soon,true);
+  mk(830,250,620,280,'card_lesson2','▶ Lesson 2',()=>{sfx.click();go(firstOpen2())});
   mk(570,600,460,200,'card_exercise','🔒 General Exercise',soon,true);
   button('⬅ Chapters',{cls:'small blue',left:30,top:24},()=>go('chapters'));
 };
@@ -187,6 +187,6 @@ SCENES.opening=()=>{
     loop(dt=>{ x+=sp*dt; t+=dt*3; if(x>1650) x=-80; l.style.left=x+'px'; l.style.top=(y+Math.sin(t)*30)+'px'; l.style.rotate=(t*30)+'deg'; }); }
   const tag=el('div','tag',$scene,'Grade 4 · Chapter 6 · Lesson 1 · Wind-Powered Cars'); css(tag,{left:'50%',translate:'-50% 0',top:312,fontSize:28});
   button('▶ START YOUR ADVENTURE',{cls:'center yellow',bottom:36,fontSize:42,padding:'18px 46px'},()=>{ let i=0; while(i<7&&state.done.includes(STAGES[i].id)) i++; go(STAGES[i].id); });
-  button('🔄 New class',{cls:'small white',right:30,bottom:30},()=>modal('<p class="say">Start again for a new class?</p><p class="med">All stages will be locked again.</p>',[['Cancel',null,'white'],['Yes, restart',()=>{state.done=[];state.open=[];state.color='green';save();go('opening')},'']],800));
+  button('🔄 New class',{cls:'small white',right:30,bottom:30},()=>modal('<p class="say">Start again for a new class?</p><p class="med">All stages will be locked again.</p>',[['Cancel',null,'white'],['Yes, restart',()=>{state.done=[];state.open=[];state.color='green';resetL2();save();go('opening')},'']],800));
   button('⬅ Lessons',{cls:'small blue',left:30,top:24},()=>go('lessons'));
 };

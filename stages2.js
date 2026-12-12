@@ -5,7 +5,7 @@ SCENES.s5=()=>{
   const START=670, FLOOR=810, DIST={1:200,2:500};
   const line=div(START-4,680,8,150); line.style.background='#fff';
   const st=el('div','tag',$scene,'START'); css(st,{left:START-60,top:835,fontSize:24});
-  for(let i=1;i<=5;i++){ const m=div(START+i*100,815,5,20); m.style.background='#12355b'; const n=el('div','abs',$scene,i+' m'); css(n,{left:START+i*100-18,top:836,font:'700 26px Fredoka,sans-serif'}); }
+  for(let i=1;i<=5;i++){ const m=div(START+i*100,815,5,20); m.style.background='#12355b'; const n=el('div','abs',$scene,i+' m'); css(n,{left:START+i*100-18,top:836,font:'700 26px sans-serif'}); }
   const BW=180, box=img('box',START-BW,FLOOR-165,BW,$scene,165);
   const k1=img('boy_push',START-BW-240,FLOOR-245,270), k2=img('friend_push',START-BW-355,FLOOR-255,260); k1.style.zIndex=3; k2.style.display='none';
   const timer=el('div','tag y',$scene,'⏱ 3'); css(timer,{left:1360,top:130,fontSize:40});
@@ -111,7 +111,7 @@ SCENES.s7=()=>{
     const c=el('div','card',l,'<p class="med">Tap each one: should it be the SAME or DIFFERENT?</p>'); css(c,{left:330,top:105,width:1060,height:700});
     const pick=[];
     rows.forEach((r,i)=>{
-      const n=el('div','abs',c,r); css(n,{left:40,top:90+i*72,font:'600 32px Fredoka,sans-serif'});
+      const n=el('div','abs',c,r); css(n,{left:40,top:90+i*72,font:'600 32px sans-serif'});
       const mk=(t,x)=>button(t,{cls:'small white',left:x,top:80+i*72,padding:'6px 26px'},b=>{ pick[i]=t; same.classList.add('white'); diff.classList.add('white'); same.classList.remove('green','sel'); diff.classList.remove('green','sel'); b.classList.remove('white'); b.classList.add('sel'); },c);
       const same=mk('Same',590), diff=mk('Different',780);
     });
@@ -234,35 +234,7 @@ SCENES.s7=()=>{
 };
 
 /* ============ 8. APPLY ============ */
-SCENES.s8=()=>{
-  bg('bg_apply');
-  let L, n=0, score=0; const counted=new Set();
-  function show(){
-    L&&L.remove(); L=layer();
-    const Q=QUESTIONS[n];
-    el('div','title',L,Q.part);
-    const c=el('div','card',L,`<p class="med" style="color:#888">Question ${n+1} of ${QUESTIONS.length}</p>${Q.img?`<img src="${Q.img}" style="position:static!important;max-height:170px">`:''}<p class="say" id="qt" style="margin-top:18px">${Q.q}</p>`);
-    css(c,{left:220,top:115,width:1260,height:640});
-    const zone=el('div','',c); css(zone,{position:'absolute',left:30,right:30,bottom:30,display:'flex',flexWrap:'wrap',gap:22,justifyContent:'center',alignItems:'center'});
-    const add=(t,cls,fn,p)=>{ const b=button(t,{cls},fn,p||zone); b.style.position='static'; return b; };
-    if(Q.type==='open'){
-      const t=el('textarea','',zone); t.placeholder='Write your answer here...'; css(t,{width:1050,height:120,font:'500 30px Fredoka,sans-serif',padding:16,borderRadius:20,border:'4px solid #9db8d0',userSelect:'text',webkitUserSelect:'text',resize:'none'});
-      const a=el('p','say',zone); css(a,{width:'100%',color:'#0f6b14',minHeight:110,fontSize:36});
-      add('👁 Show Answer','blue',()=>{ a.textContent=Q.answer; sfx.good(); });
-    } else {
-      const ok=Q.type==='complete'?Q.answer:[Q.answer];
-      (Q.type==='complete'?WORD_BANK:Q.options).forEach(w=>add(w,'white',b=>{
-        if(ok.includes(w)){ b.classList.remove('white'); b.classList.add('green'); toast('Correct! ✔'); if(!counted.has(n)){counted.add(n);score++;}
-          document.getElementById('qt').innerHTML=Q.type==='complete'?Q.q.replace('______',`<u style="color:#0f6b14">${w}</u>`):Q.q; }
-        else { toast('Try Again',false); counted.add(n); }
-      }));
-    }
-    if(n) button('⬅ Back',{cls:'small white',left:240,top:140},()=>{n--;show()},L);
-    button(n<QUESTIONS.length-1?'Next ➜':'Finish 🏆',{cls:'small green',right:140,top:140},()=>{
-      if(n<QUESTIONS.length-1){ n++; show(); } else { complete('s8'); go('ending'); } },L);
-  }
-  show();
-};
+SCENES.s8=()=>applyScene(QUESTIONS,WORD_BANK,()=>{ complete('s8'); go('ending'); });
 
 /* ============ ENDING ============ */
 SCENES.ending=()=>{
@@ -274,7 +246,7 @@ SCENES.ending=()=>{
     $scene.innerHTML=''; bg('bg_opening');
     const q=el('div','card pop',$scene,'<p class="say">What if we change the size of the sail instead of the strength of the wind?</p>'); css(q,{left:250,top:40,width:1100});
     car($scene,330,285,280,{sail:'flat'}); car($scene,950,285,280,{sail:'large'});
-    wait(3000).then(()=>{ const t=el('div','card pop',$scene,'<p class="say" style="font-size:64px;color:#e2543b">TO BE CONTINUED…</p><p class="say">Lesson 2 — Coming Next</p>'); css(t,{left:420,bottom:20,width:760}); sfx.win(); });
+    wait(3000).then(()=>{ const t=el('div','card pop',$scene,'<p class="say" style="font-size:56px;color:#e2543b">Lesson 2 — Sail Size</p>'); css(t,{left:420,bottom:20,width:760}); sfx.win(); button('Start Lesson 2 ➜',{cls:'center yellow',bottom:150},()=>go('s21')); });
     button('🏠 Home',{cls:'small white',left:30,bottom:30},()=>go('opening'));
   });
 };

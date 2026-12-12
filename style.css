@@ -1,5 +1,5 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
-html,body{height:100%;overflow:hidden;background:#0d2a52;font-family:Fredoka,"Trebuchet MS",sans-serif;color:#12355b;touch-action:manipulation}
+html,body{height:100%;overflow:hidden;background:#0d2a52;font-family:"Trebuchet MS",sans-serif;color:#12355b;touch-action:manipulation}
 #stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;overflow:hidden;transform-origin:center}
 #scene{position:absolute;inset:0;background-size:cover;animation:fade .35s}
 #scene img,.abs{position:absolute;pointer-events:none}
@@ -8,7 +8,7 @@ html,body{height:100%;overflow:hidden;background:#0d2a52;font-family:Fredoka,"Tr
 .layer>*{pointer-events:auto}
 .layer>img{pointer-events:none}
 
-.btn{position:absolute;border:0;border-radius:40px;font:700 34px Fredoka,"Trebuchet MS",sans-serif;color:#fff;background:#ff8a1f;box-shadow:0 8px 0 #c25f00,0 12px 22px #0004;padding:16px 34px;cursor:pointer;white-space:nowrap;z-index:20}
+.btn{position:absolute;border:0;border-radius:40px;font:700 34px "Trebuchet MS",sans-serif;color:#fff;background:#ff8a1f;box-shadow:0 8px 0 #c25f00,0 12px 22px #0004;padding:16px 34px;cursor:pointer;white-space:nowrap;z-index:20}
 .btn:active{transform:translateY(5px);box-shadow:0 3px 0 #c25f00}
 .btn.center{left:50%;translate:-50% 0}
 .btn.blue{background:#1682e8;box-shadow:0 8px 0 #0b559c}
@@ -70,3 +70,9 @@ td,th{border:4px solid #1682e8;padding:8px 24px}
 th{background:#d8ecff}
 #rotate{display:none;position:fixed;inset:0;background:#0d2a52;color:#fff;font-size:26px;align-items:center;justify-content:center;z-index:99}
 @media (orientation:portrait){#rotate{display:flex}}
+
+#loader{position:fixed;inset:0;z-index:100;background:linear-gradient(#1682e8,#0d2a52);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;color:#fff;font-family:"Trebuchet MS",sans-serif}
+#loader .lt{font-size:64px;font-weight:700;text-shadow:0 5px 0 #0b3a7a}
+#loader .lb{width:min(480px,70vw);height:26px;border-radius:20px;background:#fff3;border:4px solid #fff;overflow:hidden}
+#loader .lb i{display:block;height:100%;width:0;background:#ffd21f;transition:width .2s}
+#loader .lp{font-size:24px}
