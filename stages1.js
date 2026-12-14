@@ -134,7 +134,7 @@ SCENES.s2=()=>{
 /* ============ 3. PUSH OR PULL ============ */
 function arrow(parent,x,y,w,dir,label){
   const a=div(x,y,w,70,parent); a.innerHTML=`<svg width="${w}" height="70" viewBox="0 0 ${w} 70" style="${dir<0?'transform:scaleX(-1)':''}"><path d="M0 22H${w-50}V2L${w} 35L${w-50} 68V48H0Z" fill="#ffd21f" stroke="#12355b" stroke-width="5"/></svg>`;
-  if(label){ const t=el('div','abs',a,label); css(t,{left:0,width:w-30,top:16,textAlign:'center',font:'700 30px sans-serif'}); }
+  if(label){ const t=el('div','abs',a,label); css(t,{left:0,width:w-30,top:16,textAlign:'center',font:'700 30px "Trebuchet MS",Verdana,sans-serif'}); }
   a.classList.add('pop'); a.style.zIndex=10; return a;
 }
 /* each situation draws itself in layer L and returns play() */

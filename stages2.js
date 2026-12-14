@@ -5,7 +5,7 @@ SCENES.s5=()=>{
   const START=670, FLOOR=810, DIST={1:200,2:500};
   const line=div(START-4,680,8,150); line.style.background='#fff';
   const st=el('div','tag',$scene,'START'); css(st,{left:START-60,top:835,fontSize:24});
-  for(let i=1;i<=5;i++){ const m=div(START+i*100,815,5,20); m.style.background='#12355b'; const n=el('div','abs',$scene,i+' m'); css(n,{left:START+i*100-18,top:836,font:'700 26px sans-serif'}); }
+  for(let i=1;i<=5;i++){ const m=div(START+i*100,815,5,20); m.style.background='#12355b'; const n=el('div','abs',$scene,i+' m'); css(n,{left:START+i*100-18,top:836,font:'700 26px "Trebuchet MS",Verdana,sans-serif'}); }
   const BW=180, box=img('box',START-BW,FLOOR-165,BW,$scene,165);
   const k1=img('boy_push',START-BW-240,FLOOR-245,270), k2=img('friend_push',START-BW-355,FLOOR-255,260); k1.style.zIndex=3; k2.style.display='none';
   const timer=el('div','tag y',$scene,'⏱ 3'); css(timer,{left:1360,top:130,fontSize:40});
@@ -111,7 +111,7 @@ SCENES.s7=()=>{
     const c=el('div','card',l,'<p class="med">Tap each one: should it be the SAME or DIFFERENT?</p>'); css(c,{left:330,top:105,width:1060,height:700});
     const pick=[];
     rows.forEach((r,i)=>{
-      const n=el('div','abs',c,r); css(n,{left:40,top:90+i*72,font:'600 32px sans-serif'});
+      const n=el('div','abs',c,r); css(n,{left:40,top:90+i*72,font:'600 32px "Trebuchet MS",Verdana,sans-serif'});
       const mk=(t,x)=>button(t,{cls:'small white',left:x,top:80+i*72,padding:'6px 26px'},b=>{ pick[i]=t; same.classList.add('white'); diff.classList.add('white'); same.classList.remove('green','sel'); diff.classList.remove('green','sel'); b.classList.remove('white'); b.classList.add('sel'); },c);
       const same=mk('Same',590), diff=mk('Different',780);
     });
@@ -131,7 +131,7 @@ SCENES.s7=()=>{
     const fans=[], cars=[], air=[], speed=[0,0];
     LANE.forEach((y,i)=>{
       const tape=div(X0,y+2,180*PX+30,28,l); css(tape,{background:'#ffe14d',border:'3px solid #8a6d00',borderRadius:5});
-      for(let cm=0;cm<=180;cm+=10){ const t=div(cm*PX,0,3,cm%20?8:12,tape); t.style.background='#000'; if(cm%20===0){ const n=el('div','abs',tape,cm); css(n,{left:cm*PX+5,top:2,font:'700 17px sans-serif'}); } }
+      for(let cm=0;cm<=180;cm+=10){ const t=div(cm*PX,0,3,cm%20?8:12,tape); t.style.background='#000'; if(cm%20===0){ const n=el('div','abs',tape,cm); css(n,{left:cm*PX+5,top:2,font:'700 17px "Trebuchet MS",Verdana,sans-serif'}); } }
       fans[i]=fan(l,150,y-205,200);
       cars[i]=car(l,X0-CW,y-CW*1.29+4,CW,{sail:'flat'});
       const t=el('div','tag y',l,'Car '+(i+1)); css(t,{left:305,top:y-60,fontSize:26});
@@ -213,15 +213,15 @@ SCENES.s7=()=>{
   }
   function boats(){
     const l=fresh('bg_sea'); el('div','title',l,'Sailboats Comparison');
-    const b=[img('sailboat',330,260,250,l),img('sailboat',330,580,250,l)];
-    ['Boat 1 · Weak Wind','Boat 2 · Strong Wind'].forEach((t,i)=>{ const e=el('div','tag y',l,t); css(e,{left:160,top:i?540:220}); b[i].classList.add('sway'); });
+    const b=[img('sailboat',520,455,190,l),img('sailboat',520,655,190,l)];
+    ['Boat 1 · Weak Wind','Boat 2 · Strong Wind'].forEach((t,i)=>{ const e=el('div','tag y',l,t); css(e,{left:150,top:i?745:545}); b[i].classList.add('sway'); });
     const q=el('div','card',l,'<p class="med">Which boat will travel a longer distance in the same time?</p><div style="height:70px"></div>'); css(q,{left:620,top:100,width:760});
     ['Boat 1','Boat 2'].forEach((t,i)=>button(t,{cls:'small blue',left:i?430:180,bottom:18},async()=>{
       q.innerHTML=`<p class="med">Your prediction: <b>${t}</b></p>`; sfx.wind(4,.3);
-      airLines(l,150,300,150,170,3,1.4,200,80); airLines(l,150,620,150,170,8,.5,420,160);
-      move(b[0],{left:560},4000,'linear'); await move(b[1],{left:1060},4000,'linear');
+      airLines(l,300,490,200,110,3,1.4,200,80); airLines(l,300,690,200,110,8,.5,420,160);
+      move(b[0],{left:750},4000,'linear'); await move(b[1],{left:1250},4000,'linear');
       q.innerHTML=`<p class="say">${i?'Correct! Boat 2 ✔':'Look: Boat 2 went farther!'}</p>`; i?sfx.win():sfx.bad();
-      button('Compare ➜',{cls:'green',right:30,bottom:110},()=>modal('<table><tr><th>Weak Wind</th><th>Strong Wind</th></tr><tr><td>Small pushing force</td><td>Large pushing force</td></tr><tr><td>Lower speed</td><td>Greater speed</td></tr><tr><td>Shorter distance</td><td>Longer distance</td></tr></table>',[['Next ➜',factors,'green']],900),l);
+      button('Compare ➜',{cls:'green',right:40,top:240},()=>modal('<table><tr><th>Weak Wind</th><th>Strong Wind</th></tr><tr><td>Small pushing force</td><td>Large pushing force</td></tr><tr><td>Lower speed</td><td>Greater speed</td></tr><tr><td>Shorter distance</td><td>Longer distance</td></tr></table>',[['Next ➜',factors,'green']],900),l);
     },q));
   }
   function factors(){

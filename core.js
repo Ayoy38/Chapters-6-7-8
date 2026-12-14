@@ -163,7 +163,7 @@ SCENES.chapters=()=>{
   const t=el('div','title',$scene,'Grade 4 Science'); t.style.fontSize='54px';
   const mk=(x,pic,label,fn,locked)=>{ const b=el('button','choose'+(locked?' lock':''),$scene); css(b,{left:x,top:170,width:640}); img(pic,0,0,640,b).style.height='450px'; b.querySelector('img').style.objectFit='contain'; el('span','',b,label); b.onclick=fn; };
   mk(120,'card_ch6','Chapter 6 · Force of Wind',()=>{sfx.click();go('lessons')});
-  mk(840,'card_ch7','🔒 Chapter 7 · Force of Rubber',()=>{sfx.bad();toast('Coming soon!',false)},true);
+  mk(840,'card_ch7','Chapter 7 · Force of Rubber',()=>{sfx.click();go('lessons7')});
 };
 SCENES.lessons=()=>{
   bg('bg_lessons'); img('logo_wind_force',560,0,480);

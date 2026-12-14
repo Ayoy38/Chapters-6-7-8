@@ -68,7 +68,7 @@ SCENES.s22=S2(1,()=>{
   const c=el('div','card',$scene,'<p class="med">Tap each one: should it be the SAME or DIFFERENT?</p>'); css(c,{left:300,top:105,width:1100,height:700});
   const pick=[];
   rows.forEach((r,i)=>{
-    const n=el('div','abs',c,r); css(n,{left:40,top:90+i*72,font:'600 31px sans-serif'});
+    const n=el('div','abs',c,r); css(n,{left:40,top:90+i*72,font:'600 31px "Trebuchet MS",Verdana,sans-serif'});
     const mk=(t,x)=>button(t,{cls:'small white',left:x,top:80+i*72,padding:'6px 26px'},b=>{ pick[i]=t; same.classList.add('white'); diff.classList.add('white'); same.classList.remove('sel'); diff.classList.remove('sel'); b.classList.remove('white'); b.classList.add('sel'); },c);
     const same=mk('Same',700), diff=mk('Different',880);
   });
@@ -127,7 +127,7 @@ SCENES.s24=S2(3,()=>{
   lanes.forEach(i=>{
     const y=Y[i];
     const tape=div(X0,y+2,180*PX+30,28,l); css(tape,{background:'#ffe14d',border:'3px solid #8a6d00',borderRadius:5});
-    for(let cm=0;cm<=180;cm+=10){ const t=div(cm*PX,0,3,cm%20?8:12,tape); t.style.background='#000'; if(cm%20===0){ const n=el('div','abs',tape,cm); css(n,{left:cm*PX+5,top:2,font:'700 17px sans-serif'}); } }
+    for(let cm=0;cm<=180;cm+=10){ const t=div(cm*PX,0,3,cm%20?8:12,tape); t.style.background='#000'; if(cm%20===0){ const n=el('div','abs',tape,cm); css(n,{left:cm*PX+5,top:2,font:'700 17px "Trebuchet MS",Verdana,sans-serif'}); } }
     const sl=div(X0-4,y-70,8,100,l); sl.style.background='#fff';
     fans[i]=fan(l,150,y-185,180);
     cars[i]=car(l,X0-CW,y-CW*1.29+4,CW,{sail:i?'large':'flat'});
@@ -227,7 +227,7 @@ function applyScene(QS, bank, doneFn, bgName){
     const zone=el('div','',c); css(zone,{position:'absolute',left:30,right:30,bottom:30,display:'flex',flexWrap:'wrap',gap:22,justifyContent:'center',alignItems:'center'});
     const add=(t,cls,fn)=>{ const b=button(t,{cls},fn,zone); b.style.position='static'; return b; };
     if(Q.type==='open'){
-      const t=el('textarea','',zone); t.placeholder='Write your answer here...'; css(t,{width:1050,height:120,font:'500 30px sans-serif',padding:16,borderRadius:20,border:'4px solid #9db8d0',userSelect:'text',webkitUserSelect:'text',resize:'none'});
+      const t=el('textarea','',zone); t.placeholder='Write your answer here...'; css(t,{width:1050,height:120,font:'500 30px "Trebuchet MS",Verdana,sans-serif',padding:16,borderRadius:20,border:'4px solid #9db8d0',userSelect:'text',webkitUserSelect:'text',resize:'none'});
       const a=el('p','say',zone); css(a,{width:'100%',color:'#0f6b14',minHeight:110,fontSize:36});
       add('👁 Show Answer','blue',()=>{ a.textContent=Q.answer; sfx.good(); });
     } else if(Q.type==='complete'){
@@ -235,10 +235,16 @@ function applyScene(QS, bank, doneFn, bgName){
       (Q.bank||bank).forEach(w=>add(w,'white',b=>{
         if(bi>=total) return;
         const ok=Q.multi?Q.answer[bi]:Q.answer;
-        if(ok.includes(w)){ b.classList.remove('white'); b.classList.add('green'); toast('Correct! ✔'); bi++;
+        if(Q.multi&&b.dataset.used) return;
+        if(ok.includes(w)){ b.dataset.used=1; b.classList.remove('white'); b.classList.add('green'); toast('Correct! ✔'); bi++;
           txt=txt.replace('______',`<u style="color:#0f6b14">${w}</u>`); document.getElementById('qt').innerHTML=txt; }
         else toast('Try Again',false);
       }));
+    } else if(Q.type==='multi'){
+      const pick=new Set(); const bs=[];
+      Q.options.forEach(w=>{ const b=add(w,'white',()=>{ if(pick.has(w)){ pick.delete(w); b.classList.remove('sel'); } else { pick.add(w); b.classList.add('sel'); } }); b.style.fontSize='26px'; b.style.whiteSpace='normal'; b.style.width='1000px'; bs.push([w,b]); });
+      add('✔ Check','green',()=>{ const ok=Q.answer.length===pick.size&&Q.answer.every(a=>pick.has(a));
+        if(ok){ toast('Correct! ✔'); bs.forEach(([w,b])=>{ if(Q.answer.includes(w)){ b.classList.remove('white'); b.classList.add('green'); } }); } else toast('Try Again — choose ALL correct answers',false); });
     } else {
       Q.options.forEach(w=>add(w,'white',b=>{
         if(w===Q.answer){ b.classList.remove('white'); b.classList.add('green'); toast('Correct! ✔'); }
