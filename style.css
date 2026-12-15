@@ -96,3 +96,27 @@ th{background:#d8ecff}
 button,textarea,input,select,table{font-family:"Trebuchet MS",Verdana,sans-serif}
 .step .ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:50px;line-height:1}
 .step.locked .ic{filter:grayscale(1);opacity:.5}
+
+/* ===== Chapter 8 · Secrets Beneath Our Feet ===== */
+#side8{position:absolute;left:0;top:0;bottom:0;width:210px;box-sizing:border-box;z-index:45;background:linear-gradient(90deg,#f5dca6,#e7c07a);border-right:9px solid #d9a63c;border-radius:0 44px 44px 0;box-shadow:6px 0 18px #0006;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;padding-right:8px}
+#side8>img{width:158px;margin-bottom:4px;filter:drop-shadow(0 3px 3px #0005)}
+.p8{position:relative;width:168px;cursor:pointer;touch-action:none;transition:transform .15s}
+.p8 img{width:100%;display:block;filter:drop-shadow(0 4px 4px #0005)}
+.p8.now{transform:scale(1.07)}
+.p8.now::after{content:"";position:absolute;inset:-5px;border-radius:44px;border:5px solid #1682e8;box-shadow:0 0 18px #4bb3ff}
+.p8.locked img{filter:grayscale(1) brightness(.85);opacity:.5}
+.p8 b{position:absolute;right:-8px;bottom:-8px;font-size:30px;z-index:2}
+#tip8{position:absolute;left:222px;z-index:62;background:#12355b;color:#fff;border-radius:16px;padding:8px 20px;font-size:28px;font-weight:600;white-space:nowrap}
+#bar8{position:absolute;left:240px;top:22px;width:220px;height:26px;background:#fff;border-radius:20px;border:4px solid #b57a12;overflow:hidden;z-index:25}
+#bar8 i{display:block;height:100%;background:#35b52d}
+.hz8{position:absolute;border:0;background:transparent;cursor:pointer;border-radius:44px;z-index:10;transition:box-shadow .15s}
+.hz8:hover,.hz8:active{box-shadow:0 0 0 6px #fffc,0 0 34px 8px #ffd21f}
+.pan8{position:absolute;background:radial-gradient(ellipse at 40% 30%,#fff0cf,#f7dca3 70%,#eccb86);border:10px solid #e2ae3a;border-radius:54px;box-shadow:0 12px 30px #0006,inset 0 0 40px #c9923355;z-index:8}
+@keyframes drop8{from{transform:translateY(0);opacity:1}to{transform:translateY(var(--fall,480px));opacity:.85}}
+.rd8{position:absolute;width:11px;height:22px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:linear-gradient(#8fd6ff,#1f8fe8);z-index:7;opacity:0;animation:drop8 .75s linear infinite}
+.arr8{position:absolute;height:16px;border-radius:8px;z-index:12;transition:width .3s,background .2s}
+.arr8::after{content:"";position:absolute;right:-18px;top:-8px;border-left:22px solid currentColor;border-top:16px solid transparent;border-bottom:16px solid transparent}
+.arr8.l::after{right:auto;left:-18px;border-left:0;border-right:22px solid currentColor}
+.wt8{border-collapse:collapse;width:100%;font-size:30px}
+.wt8 th,.wt8 td{border:4px solid #e2ae3a;padding:8px 14px;background:#fffaf0}
+.wt8 th{background:#f2c868;color:#4a2f08}

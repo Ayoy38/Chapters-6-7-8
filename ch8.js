@@ -1,0 +1,356 @@
+'use strict';
+/* ================= CHAPTER 8 · SECRETS BENEATH OUR FEET =================
+   Lesson 1 = c8a1-c8a6 (soil and water)   Lesson 2 = c8b1-c8b4 (giant statues)   + General Exercise + Keys
+   Questions live in questions8.js, Keys cards in keys8.js                                                */
+const L8A={d:'d8a',o:'o8a',end:'c8enda',pill:'pill8a_',stages:[
+  {id:'c8a1',name:'Rain Mystery'},{id:'c8a2',name:'Meet the Soils'},{id:'c8a3',name:'Water Escape'},
+  {id:'c8a4',name:'Water Race'},{id:'c8a5',name:"Kiko's Farm"},{id:'c8a6',name:'Apply'}]};
+const L8B={d:'d8b',o:'o8b',end:'c8endb',pill:'pill8b_',stages:[
+  {id:'c8b1',name:'The Giant Statue'},{id:'c8b2',name:'Combining Forces'},{id:'c8b3',name:'The Secret of Water'},{id:'c8b4',name:'Build the Temple'}]};
+['d8a','o8a','d8b','o8b'].forEach(k=>{ state[k]=state[k]||[]; });
+function resetCh8(){ state.d8a=[]; state.o8a=[]; state.d8b=[]; state.o8b=[]; save(); }
+const first8=L=>{ let i=0; while(i<L.stages.length-1&&state[L.d].includes(L.stages[i].id)) i++; return L.stages[i].id; };
+function complete8(L,id){ if(!state[L.d].includes(id)){ state[L.d].push(id); save(); } if(nextBtn){ nextBtn.disabled=false; nextBtn.style.opacity=1; } }
+
+/* ---------- calm pharaonic music (made in the browser, very quiet) ---------- */
+const Music8=(()=>{
+  let timer=null, nextT=0, step=0, master=null;
+  const D=[146.83,155.56,185,196,220,233.08,261.63,293.66];            /* D phrygian dominant */
+  const MEL=[7,5,4,5, 3,4,5,3, 2,3,4,2, 1,2,0,-1, 7,6,5,4, 5,4,3,5, 4,3,2,1, 2,1,0,-1];
+  const PAT=[1,0,1,1, 1,0,1,0, 1,1,0,1, 1,0,1,0, 1,1,1,0, 1,0,1,1, 1,0,1,0, 1,1,0,0];
+  function bus(a){ if(master) return master;
+    master=a.createGain(); master.gain.value=.9;
+    const dl=a.createDelay(1), fb=a.createGain(), lp=a.createBiquadFilter();
+    dl.delayTime.value=.46; fb.gain.value=.36; lp.type='lowpass'; lp.frequency.value=1500;
+    master.connect(a.destination); master.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(a.destination); return master; }
+  function pluck(a,f,t,d,v){ const g=a.createGain(), lp=a.createBiquadFilter(), o=a.createOscillator(), o2=a.createOscillator();
+    o.type='triangle'; o2.type='sine'; o.frequency.value=f; o2.frequency.value=f*2; lp.type='lowpass'; lp.frequency.setValueAtTime(2600,t); lp.frequency.exponentialRampToValueAtTime(500,t+d);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(bus(a)); o.start(t); o2.start(t); o.stop(t+d+.05); o2.stop(t+d+.05); }
+  function drone(a,t,d){ const g=a.createGain(), o=a.createOscillator(); o.type='sine'; o.frequency.value=73.42;
+    g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.035,t+.8); g.gain.linearRampToValueAtTime(.0001,t+d);
+    o.connect(g); g.connect(bus(a)); o.start(t); o.stop(t+d+.05); }
+  function drum(a,t,v){ const g=a.createGain(), o=a.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(130,t); o.frequency.exponentialRampToValueAtTime(62,t+.18);
+    g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+.3); o.connect(g); g.connect(bus(a)); o.start(t); o.stop(t+.35); }
+  function tick(){ if(state.muted) return; const a=audio(); if(!a) return;
+    if(nextT<a.currentTime) nextT=a.currentTime+.1;
+    while(nextT<a.currentTime+1.2){
+      const s=step%32, B=.43;                       /* eighth note, about 70 bpm */
+      if(s%16===0) drone(a,nextT,B*16);
+      if(s%8===0) drum(a,nextT,.07); if(s%8===4) drum(a,nextT,.035);
+      if(PAT[s]&&MEL[s]>=0) pluck(a,D[MEL[s]],nextT,.9,.055);
+      nextT+=B; step++; } }
+  return { start(){ if(timer||state.muted) return; if(!audio()) return; timer=setInterval(tick,300); tick(); },
+           stop(){ if(timer){ clearInterval(timer); timer=null; } } };
+})();
+const _go8=go;
+go=function(n,a){ try{ (typeof n==='string'&&n.startsWith('c8'))?Music8.start():Music8.stop(); }catch(e){} return _go8(n,a); };
+document.addEventListener('click',()=>{ try{ if(current.startsWith('c8')) Music8.start(); }catch(e){} },true);
+
+/* ---------- frame: stone sidebar with the icons from the design ---------- */
+function chrome8(L,i){
+  const S=L.stages, done=state[L.d], opn=state[L.o];
+  const unl=k=>k===0||done.includes(S[k-1].id)||done.includes(S[k].id)||opn.includes(S[k].id);
+  const side=el('div','',$stage); side.id='side8'; let tip;
+  const lg=el('img','',side); lg.src='logo_ch8.webp';
+  const showTip=(t,e)=>{ tip&&tip.remove(); tip=el('div','',$stage,t); tip.id='tip8'; css(tip,{top:e.parentElement.offsetTop+e.offsetTop+30}); const x=tip; setTimeout(()=>x.remove(),1800); };
+  S.forEach((s,k)=>{
+    const open=unl(k), b=el('div','p8'+(k===i?' now':'')+(open?'':' locked'),side);
+    b.title=s.name; const p=el('img','',b); p.src=L.pill+(k+1)+'.webp'; p.draggable=false; el('b','',b, done.includes(s.id)?'✅':open?'':'🔒');
+    let hold;
+    b.onpointerdown=()=>{ if(!open) hold=setTimeout(()=>{ opn.push(s.id); save(); sfx.win(); go(s.id); },3000); };
+    b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearTimeout(hold);
+    b.onclick=()=>{ if(open){ sfx.click(); if(k!==i) go(s.id); else showTip(s.name,b); } else showTip('🔒 '+s.name,b); };
+  });
+  const bar=el('div','',$stage); bar.id='bar8'; el('i','',bar).style.width=(done.length/S.length*100)+'%';
+  const nav=(t,right,fn,title)=>{ const b=el('button','round',$stage,t); css(b,{right,bottom:16}); b.title=title; b.onclick=()=>{sfx.click();fn()}; return b; };
+  nav('⏮',280,()=>go(i?S[i-1].id:'c8menu'),'Previous');
+  nav('🔁',192,()=>go(S[i].id),'Replay');
+  nav('🏠',104,()=>go('c8menu'),'Lessons');
+  nextBtn=nav('⏭',16,()=>go(i<S.length-1?S[i+1].id:L.end),'Next');
+  const can=done.includes(S[i].id); nextBtn.disabled=!can; nextBtn.style.opacity=can?1:.4;
+}
+const S8=(L,i,fn)=>arg=>{ fn(arg); chrome8(L,i); };
+/* standing picture: bottom edge on the ground line */
+function stand(name,x,w,groundY,parent){ const e=img(name,x,0,w,parent); e.style.top='auto'; e.style.bottom=(900-groundY)+'px'; return e; }
+function say8(text,x,y,w,parent){ const b=el('div','card pop',parent||$scene,`<p class="med" style="font-size:31px">${text}</p>`); css(b,{left:x,top:y,width:w,padding:'12px 22px'}); return b; }
+const ask8=(html,opts,fn,x,y,w)=>{ /* a small question card with buttons, calls fn(label) */
+  const c=el('div','card pop',$scene,`<p class="med" style="font-size:32px">${html}</p>`); css(c,{left:x,top:y,width:w,padding:'14px 24px'});
+  const row=el('div','',c); css(row,{display:'flex',gap:20,justifyContent:'center',marginTop:12,flexWrap:'wrap'});
+  opts.forEach(o=>{ const b=button(o,{cls:'small blue'},()=>{ c.remove(); fn(o); },row); b.style.position='static'; });
+  return c; };
+
+/* ---------- opening + chapter menu (your designs) ---------- */
+SCENES.c8open=()=>{
+  bg('open8');
+  const h=el('button','hz8',$scene); css(h,{left:300,top:690,width:1000,height:140,borderRadius:70}); h.setAttribute('aria-label','start the chapter');
+  h.onclick=()=>{ sfx.win(); go('c8menu'); };
+  button('⬅ Chapters',{cls:'small blue',left:30,top:24},()=>go('chapters'));
+};
+SCENES.c8menu=()=>{
+  bg('menu8');
+  const zone=(x,y,w,h,fn,done)=>{ const b=el('button','hz8',$scene); css(b,{left:x,top:y,width:w,height:h}); b.onclick=()=>{ sfx.click(); fn(); };
+    if(done){ const t=el('div','tag',$scene,'✅ Done'); css(t,{left:x+w-130,top:y-12,background:'#35b52d',fontSize:26,zIndex:12}); } };
+  zone(498,282,398,254,()=>go(first8(L8A)),state.d8a.length>=L8A.stages.length);
+  zone(943,282,402,254,()=>go(first8(L8B)),state.d8b.length>=L8B.stages.length);
+  zone(488,560,412,262,()=>go('c8g'));
+  zone(943,560,412,262,()=>go('c8keys'));
+  button('⬅ Chapters',{cls:'small blue',left:30,top:24},()=>go('chapters'));
+  button('🔄 New class',{cls:'small white',right:200,top:20},()=>modal('<p class="say">Start again for a new class?</p><p class="med">Chapter 8 stages will be locked again.</p>',[['Cancel',null,'white'],['Yes, restart',()=>{resetCh8();go('c8menu')},'']],900));
+};
+
+/* =============== LESSON 1 · A1 · RAIN MYSTERY =============== */
+SCENES.c8a1=S8(L8A,0,()=>{
+  bg('bg_rain8'); el('div','title',$scene,'Rain Mystery');
+  const kk=stand('kiko_think',240,230,800,$scene); kk.classList.add('float');
+  const clay=stand('clay_char',560,300,790), sandy=stand('sandy_char',1090,300,790);
+  const tg=(t,x)=>{ const e=el('div','tag',$scene,t); css(e,{left:x,top:808,fontSize:30}); return e; }; tg('Clay soil',600); tg('Sandy soil',1070);
+  const cl1=img('cloud_rain',500,120,380), cl2=img('cloud_rain',1030,120,380); cl1.classList.add('float'); cl2.classList.add('float');
+  const pud=(x)=>{ const p=el('div','',$scene); css(p,{position:'absolute',left:x,top:782,width:0,height:30,borderRadius:'50%',background:'radial-gradient(#7fd0ff,#2d8fe0)',opacity:.85,transition:'all 1.6s ease-out',zIndex:3}); return p; };
+  const pc=pud(570), ps=pud(1100);
+  const drops=[]; const mkDrops=(x0,x1)=>{ for(let n=0;n<26;n++){ const d=el('div','rd8',$scene); css(d,{left:x0+Math.random()*(x1-x0),top:270}); d.style.setProperty('--fall','500px'); d.style.animationDelay=(Math.random()*.75)+'s'; drops.push(d); } };
+  const q=ask8('Which soil will dry faster after the rain?',['Clay soil','Sandy soil'],pick=>{
+    const rain=button('☔ Make it rain!',{cls:'blue',left:690,top:105,fontSize:40},()=>{
+      rain.remove(); sfx.wind(3,900,.18); mkDrops(530,860); mkDrops(1060,1390); drops.forEach(d=>d.style.opacity=1);
+      setTimeout(()=>{ pc.style.width='310px'; pc.style.left='565px'; ps.style.width='170px'; ps.style.left='1160px'; },900);
+      setTimeout(()=>{ drops.forEach(d=>d.remove()); ps.style.transition='all 1.8s ease-in'; ps.style.width='0px'; ps.style.left='1245px'; },3200);
+      setTimeout(()=>{
+        toast(pick==='Sandy soil'?'Good prediction!':'Look carefully!',pick==='Sandy soil');
+        const r=say8('<b>The sand dries faster than clay.</b>',430,105,720);
+        setTimeout(()=>{ r.remove(); const w=say8('Same rain. Different results.<br><b>WHY?</b> 🤔',420,95,740); w.style.zIndex=20; complete8(L8A,'c8a1'); },2600);
+      },5400);
+    }); rain.style.zIndex=30;
+  },430,100,740);
+});
+
+/* =============== A2 · MEET THE SOILS =============== */
+SCENES.c8a2=S8(L8A,1,()=>{
+  bg('bg_zoom8'); el('div','title',$scene,'Meet the Soils');
+  stand('clay_char',270,190,420,$scene); const zc=img('soil_clay_zoom',470,95,320); const zs=img('soil_sand_zoom',800,95,320); stand('sandy_char',1150,190,420,$scene);
+  const t1=el('div','tag',$scene,'Clay soil'); css(t1,{left:480,top:445,fontSize:30}); const t2=el('div','tag',$scene,'Sandy soil'); css(t2,{left:830,top:445,fontSize:30});
+  const card=el('div','card',$scene); css(card,{left:300,top:500,width:1160,padding:'12px 20px'});
+  const ROWS=[['Texture','Smooth','Rough'],['Particle size','Small and fine','Large'],['Spaces between particles','Small and narrow','Large and wide']];
+  const tbl=()=>`<table class="wt8"><tr><th></th><th>Clay soil</th><th>Sandy soil</th></tr>${ROWS.slice(0,n).map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`;
+  let n=0; card.innerHTML='<p class="med">👆 Tap the button to discover the soils, one fact at a time.</p>';
+  const nb=button('🔍 Zoom in ➜',{cls:'green',left:1230,top:395,fontSize:34},()=>{
+    n++; card.innerHTML=tbl(); sfx.good(); [zc,zs].forEach(z=>{ z.style.transition='transform .4s'; z.style.transform='scale(1.12)'; setTimeout(()=>z.style.transform='',450); });
+    if(n>=ROWS.length){ nb.remove(); card.innerHTML=tbl()+'<p class="say" style="margin-top:12px;color:#0f4c96;font-size:38px">Different particles. Different spaces.</p>'; css(card,{top:476}); complete8(L8A,'c8a2'); }
+  });
+});
+
+/* =============== A3 · WATER ESCAPE =============== */
+SCENES.c8a3=S8(L8A,2,()=>{
+  bg('bg_maze8'); el('div','title',$scene,'Help the Water Escape!');
+  const W=600,H=440, X=[255,935], Y=225;
+  const mk=(x,kind)=>{ const c=document.createElement('canvas'); c.width=W; c.height=H; $scene.appendChild(c); css(c,{position:'absolute',left:x,top:Y,borderRadius:34,border:'6px solid #fff3',background:'#8a4a1f',zIndex:3});
+    const g=c.getContext('2d'); let seed=kind==='clay'?11:7; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
+    const r=kind==='clay'?10:36, st=kind==='clay'?21:84;
+    for(let y=r+4;y<H;y+=st*.9) for(let x=r+(Math.round(y/st)%2?st/2:0);x<W;x+=st){ const px=x+(rnd()-.5)*(kind==='clay'?2:10), py=y+(rnd()-.5)*(kind==='clay'?2:10), rr=r*(.86+rnd()*.14);
+      const gr=g.createRadialGradient(px-rr*.3,py-rr*.3,rr*.1,px,py,rr); if(kind==='clay'){ gr.addColorStop(0,'#c98a55'); gr.addColorStop(1,'#6b3a18'); } else { gr.addColorStop(0,'#fff0b4'); gr.addColorStop(1,'#d9a73f'); }
+      g.fillStyle=gr; g.beginPath(); g.arc(px,py,rr,0,7); g.fill(); }
+    return c; };
+  mk(X[0],'clay'); mk(X[1],'sandy');
+  const lab=(t,x)=>{ const e=el('div','tag y',$scene,t); css(e,{left:x,top:Y+H+16,fontSize:28}); };
+  lab('Clay soil · small particles · narrow spaces',X[0]-10); lab('Sandy soil · large particles · wide spaces',X[1]-10);
+  const mkDrop=(x)=>{ const d=el('div','',$scene,'<div style="font-size:30px;line-height:44px;text-align:center">😊</div>'); css(d,{position:'absolute',left:x+W/2-22,top:Y-52,width:44,height:60,borderRadius:'50% 50% 50% 50%/62% 62% 38% 38%',background:'linear-gradient(#9fdcff,#1f8fe8)',border:'3px solid #fff',zIndex:6}); return d; };
+  const d1=mkDrop(X[0]), d2=mkDrop(X[1]); let started=false;
+  const q=say8('Which drop will escape first? Tap a soil, then press <b>Pour water</b>.',250,85,1100); css(q,{padding:'6px 20px',zIndex:9}); q.querySelector('p').style.fontSize='28px';
+  let pick=null; const pk=[];
+  [['Clay soil',X[0]],['Sandy soil',X[1]]].forEach(([t,x])=>{ const b=button('👆 '+t,{cls:'small white',left:x+150,top:Y+H+64},()=>{ pick=t; pk.forEach(k=>k.classList.remove('sel')); b.classList.add('sel'); },null); pk.push(b); });
+  const go1=button('💧 Pour water',{cls:'blue',left:700,top:790,fontSize:34},()=>{
+    if(!pick) return toast('Choose a soil first!',false);
+    if(started) return; started=true; go1.remove(); pk.forEach(b=>b.remove()); sfx.wind(2,700,.1);
+    const run=(d,ms,wob)=>{ const t0=performance.now(); loop(()=>{ const p=Math.min(1,(performance.now()-t0)/ms); d.style.top=(Y-52+p*(H+10))+'px'; d.style.marginLeft=(Math.sin(p*(wob/3))*wob)+'px'; return p<1; }); return wait(ms); };
+    Promise.all([run(d1,7000,9),run(d2,1400,34).then(()=>{ toast('Sandy soil: the water escapes quickly!'); })]).then(()=>{
+      const right=pick==='Sandy soil';
+      modal(`<p class="say">${right?'You predicted it! ✔':'Now you know!'}</p><p class="med">Water escaped <b>quickly</b> through the sandy soil and <b>slowly</b> through the clay soil.<br>Why? Because of…</p>`,
+        [['The spaces between its particles are wide',()=>{ sfx.good(); defn(); },'green'],['Its color',()=>{ toast('Try again!',false); go('c8a3'); },'white'],['It has more nutrients',()=>{ toast('Try again!',false); go('c8a3'); },'white']],1250);
+    });
+  }); go1.style.zIndex=30;
+  function defn(){ confetti(); modal(`<p class="say">💧 Water infiltration</p><p class="med"><b>Infiltration</b> is the water soaking into the soil through the <b>spaces between its particles</b>.<br>The rate of water infiltration depends on the <b>particles size</b> of the soil.</p>`,[['Got it!',()=>complete8(L8A,'c8a3'),'green']],1150); }
+});
+
+/* =============== A4 · WATER RACE =============== */
+SCENES.c8a4=S8(L8A,3,()=>{
+  bg('bg_race8'); el('div','title',$scene,'The Water Race');
+  const kk=img('kiko_hello',235,330,190); kk.classList.add('float');
+  const rig=(x,kind)=>{ const w=el('div','',$scene); css(w,{position:'absolute',left:x,top:330,width:250,height:250});
+    const c=el('img','',w); c.src='container_empty.webp'; css(c,{position:'absolute',left:0,top:0,width:250,pointerEvents:'none'});
+    const water=el('div','',w); css(water,{position:'absolute',left:'14%',right:'14%',bottom:'7%',height:'0%',background:'linear-gradient(#d9f2ff,#58b4f0 35%,#1f78d1)',opacity:.88,borderTop:'4px solid #fff',boxShadow:'inset 0 0 14px #fff8',borderRadius:'6px 6px 18px 18px'});
+    const cup=el('img','',$scene); cup.src=kind==='clay'?'cup_clay.webp':'cup_sand.webp'; css(cup,{position:'absolute',left:x+18,top:196,width:214,pointerEvents:'none',zIndex:3});
+    const top=el('div','',$scene); css(top,{position:'absolute',left:x+40,top:262,width:170,height:0,background:'linear-gradient(#a8e0ff,#4aa8ec)',opacity:.75,borderRadius:14,zIndex:4});
+    const stream=el('div','',$scene); css(stream,{position:'absolute',left:x+116,top:110,width:18,height:0,background:'linear-gradient(#8fd6ff,#2d8fe0)',borderRadius:9,zIndex:5});
+    const tm=el('div','tag',$scene,'0:00.0'); css(tm,{left:x+55,top:606,fontSize:38,background:'#12355b',zIndex:6});
+    const lb=el('div','tag y',$scene,kind==='clay'?'Clay soil':'Sandy soil'); css(lb,{left:x+50,top:146,fontSize:30});
+    return {water,top,stream,tm}; };
+  const R1=rig(480,'clay'), R2=rig(1010,'sandy');
+  const sw=img('stopwatch',770,330,115); sw.classList.add('float');
+  const fmt=s=>Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');
+  let pick=null, started=false;
+  const q=ask8('Same amount of water, poured at the same time. Which cup lets the water through faster?',['Clay soil','Sandy soil'],p=>{ pick=p; pour.style.display=''; },460,90,820); q.style.zIndex=30; css(q,{padding:'10px 20px'}); q.querySelector('p').style.fontSize='28px';
+  const pour=button('💧 Pour the water!',{cls:'blue',left:640,top:690,fontSize:36},()=>{
+    if(started) return; started=true; pour.remove(); sfx.wind(2,800,.12);
+    [R1,R2].forEach(r=>{ r.stream.style.transition='height .5s'; r.stream.style.height='96px'; r.top.style.height='30px'; });
+    setTimeout(()=>[R1,R2].forEach(r=>{ r.stream.style.height='0px'; }),1300);
+    const T=[{r:R1,real:12000,sim:120},{r:R2,real:2000,sim:20}]; const t0=performance.now()+600; let finished=0;
+    T.forEach(o=>loop(()=>{ const t=Math.max(0,performance.now()-t0), p=Math.min(1,t/o.real);
+      o.r.tm.textContent=fmt(p*o.sim); o.r.water.style.height=(p*62)+'%'; o.r.top.style.height=(30*(1-p))+'px';
+      if(p>=1){ finished++; o.r.tm.style.background='#35b52d'; if(finished===2) done(); return false; } return true; }));
+  }); pour.style.display='none';
+  function done(){
+    const right=pick==='Sandy soil'; sfx.win();
+    modal(`<p class="say">${right?'You predicted it! ✔':'Now you know!'} Results:</p>
+      <table class="wt8" style="margin:10px 0"><tr><th></th><th>Time</th><th>Water movement</th><th>Rate of infiltration</th></tr>
+      <tr><th>Clay soil</th><td>about 2 minutes</td><td>With difficulty</td><td>Slowly</td></tr>
+      <tr><th>Sandy soil</th><td>about 20 seconds</td><td>Easily</td><td>Quickly</td></tr></table>
+      <p class="med" style="margin-top:10px"><b>Different soils, different speeds!</b><br>Soil particles and the spaces between them control how quickly water moves through soil.</p>`,
+      [['Got it!',()=>complete8(L8A,'c8a4'),'green']],1250);
+  }
+});
+
+/* =============== A5 · KIKO'S FARM =============== */
+SCENES.c8a5=S8(L8A,4,()=>{
+  bg('bg_apply8'); el('div','title',$scene,"Kiko's Farm");
+  const kk=img('kiko_think',245,560,150); kk.classList.add('float');
+  const info=say8('Where should Kiko plant his seeds? <b>Tap a field!</b>',420,640,1100);
+  const seen={};
+  const field=(x,bgn,label,kind)=>{
+    const f=el('button','hz8',$scene); css(f,{left:x,top:100,width:600,height:500,borderRadius:40,border:'8px solid #e2ae3a',backgroundImage:`url(${bgn}.webp)`,backgroundSize:'cover',backgroundPosition:'center',zIndex:5});
+    const t=el('div','tag',$scene,label); css(t,{left:x+90,top:560,fontSize:30,zIndex:9});
+    f.onclick=()=>{ if(seen[kind]) return; seen[kind]=true; sfx.click(); f.style.cursor='default';
+      const row=[0,1,2,3,4].map(i=>{ const p=el('div','',$scene,kind==='nile'?'🌱':'🌰'); css(p,{position:'absolute',left:x+60+i*105,top:430,fontSize:80,zIndex:9,transform:'scale(.2)',transition:`all .9s ${i*.2}s`}); return p; });
+      setTimeout(()=>row.forEach(p=>{ if(kind==='nile'){ p.textContent='🌿'; p.style.transform='scale(1.5) translateY(-18px)'; } else { p.style.transform='scale(1)'; } }),60);
+      for(let i=0;i<8;i++){ const d=el('div','rd8',$scene); css(d,{left:x+70+Math.random()*460,top:130}); d.style.setProperty('--fall',kind==='nile'?'260px':'420px'); d.style.animationDuration=kind==='nile'?'1.6s':'.5s'; d.style.opacity=1; d.style.animationDelay=Math.random()+'s'; d.style.zIndex=8; setTimeout(()=>d.remove(),4200); }
+      if(kind==='desert') setTimeout(()=>row.forEach(p=>{ p.textContent='🥀'; }),1800);
+      info.querySelector('p').innerHTML=kind==='nile'?'<b>Nile River silt</b> is suitable for farming because it <b>retains water and nutrients</b> for a long time.':'In the <b>Egyptian desert</b> water passes quickly through sand, so <b>special farming methods</b> are used to conserve water.';
+      info.style.left='420px'; sfx.good();
+      if(seen.nile&&seen.desert){ setTimeout(()=>{ info.querySelector('p').innerHTML='<b>Nile silt:</b> retains water and nutrients. <b>Desert sand:</b> water passes quickly, so we use special farming methods.'; complete8(L8A,'c8a5'); confetti(); },3500); } };
+  };
+  field(260,'bg_nile_farm','Nile River silt','nile'); field(940,'bg_desert_farm','Desert sand','desert');
+});
+
+/* =============== A6 · APPLY =============== */
+SCENES.c8a6=S8(L8A,5,()=>applyScene(L8A_Q,[],()=>{ complete8(L8A,'c8a6'); go('c8enda'); },'bg_apply8'));
+
+function endScreen8(msg,nextLabel,nextFn){
+  bg('bg_ch8_lessons'); const c=el('div','title',$scene,'🎉 LESSON COMPLETE! 🎉'); c.style.fontSize='48px';
+  const k=img('kiko_happy',260,420,300); k.classList.add('float');
+  const k2=el('div','card',$scene,`<p class="med" style="font-size:32px"><b>${msg}</b></p>`); css(k2,{left:640,top:260,width:850,padding:'16px 26px'}); k2.style.zIndex=5;
+  confetti(); sfx.win();
+  if(nextLabel) button(nextLabel,{cls:'yellow',right:40,bottom:30,fontSize:36},nextFn);
+  button('⬅ Lessons',{cls:'small blue',left:30,bottom:30},()=>go('c8menu'));
+}
+SCENES.c8enda=()=>endScreen8('Soil with SMALL particles has narrow spaces: water infiltrates slowly and the soil retains water and nutrients.<br>Soil with LARGE particles has wide spaces: water infiltrates quickly.','Start Lesson 2 ➜',()=>go(first8(L8B)));
+SCENES.c8endb=()=>endScreen8('Many people pulling in the SAME direction combine their forces. Sprinkling water on sand makes it more slippery, so less force is needed.','General Exercise ➜',()=>go('c8g'));
+SCENES.c8g=()=>{ applyScene(GENERAL8,[],()=>modal('<p class="say">Well done! 🏆</p><p class="med">You finished the General Exercise.</p>',[['Lessons',()=>go('c8menu'),'green']],800),'bg_apply8'); button('⬅ Lessons',{cls:'small blue',left:30,top:24},()=>go('c8menu')); };
+
+/* =============== LESSON 2 · the statue crew (statue on the left, pulled to the RIGHT, toward the temple) =============== */
+function crew(parent,o){
+  const s=o.s, sw=300*s, sh=sw/.9, ww=220*s, wh=ww/1.14, hx=.72*ww, hy=.33*wh, R=o.G-60*s;
+  const g=div(0,0,1600,900,parent), C={g,R,sw,sh,s,ww,wh,hx,hy,workers:[],n:0};
+  C.sled=img('statue_sled',o.x,o.G-sh,sw,g);
+  C.rope=img('rope',o.x+sw-24*s,R-8*s,10,g,16*s); C.rope.style.zIndex=1;
+  C.left=i=>o.x+sw+8*s+i*o.sp; C.hand=i=>({x:C.left(i)+hx,y:R});
+  C.setN=n=>{ C.workers.forEach(w=>w.remove()); C.workers=[]; C.n=n;
+    for(let i=n-1;i>=0;i--){ const w=img('worker_pull',C.left(i),R-hy,ww,g); w.style.zIndex=2+(n-i); w.classList.add('pop'); C.workers[i]=w; }
+    C.rope.style.width=(n?C.hand(n-1).x-(o.x+sw-24*s):10)+'px'; };
+  C.setN(o.n||0); return C;
+}
+const slide=(g,dx,ms)=>{ g.style.transition=`transform ${ms}ms ease-in-out`; void g.offsetWidth; g.style.transform=`translateX(${dx}px)`; return wait(ms); };
+const shake=(g)=>{ let k=0; return new Promise(res=>{ const t=setInterval(()=>{ g.style.transform=`translateX(${k%2?6:-6}px)`; if(++k>9){ clearInterval(t); g.style.transform=''; res(); } },60); }); };
+
+/* =============== B1 · THE GIANT STATUE =============== */
+SCENES.c8b1=S8(L8B,0,()=>{
+  bg('bg_statue_road'); el('div','title',$scene,'The Giant Statue');
+  const C=crew($scene,{x:330,G:700,s:.9,sp:90,n:0});
+  const kw=230, kh=kw/1.1, kx=C.left(0)+60, kiko=img('kiko_pull',kx,C.R-.62*kh,kw); kiko.style.zIndex=4;
+  C.rope.style.width=(kx+.8*kw-(330+C.sw-24*C.s))+'px';
+  const info=say8('This statue is HUGE! Help Kiko pull it.',480,100,760);
+  const b=button('💪 Pull!',{cls:'blue',left:680,top:790,fontSize:38},async()=>{
+    b.disabled=true; await shake(kiko); await shake(kiko); kiko.src='kiko_tired.webp'; kiko.style.width='200px'; kiko.style.top=(C.R-.72*200)+'px'; sfx.bad();
+    info.querySelector('p').innerHTML='Oh no! The statue does <b>not</b> move.<br><b>How can we move this giant statue?</b> 🤔';
+    const i2=button('💡 I have an idea!',{cls:'green',left:680,top:790,fontSize:38},()=>{ complete8(L8B,'c8b1'); i2.remove(); info.querySelector('p').innerHTML='Think: <b>How many people</b> can pull? What about <b>the ground</b>? Let\'s find out!'; });
+    b.remove();
+  });
+});
+
+/* =============== B2 · COMBINING FORCES =============== */
+SCENES.c8b2=S8(L8B,1,()=>{
+  bg('bg_statue_road'); el('div','title',$scene,'Combining Forces');
+  const NEED=5; const C=crew($scene,{x:300,G:690,s:.85,sp:82,n:0});
+  let n=0, rev=false, busy=false, moved=false; const arrows=[];
+  const info=say8('Add workers, then press <b>Pull!</b>',440,100,820);
+  const cnt=el('div','tag y',$scene,'Workers: 0'); css(cnt,{left:260,top:100,fontSize:32});
+  const comb=el('div','arr8',$scene); css(comb,{left:300+C.sw*.1,top:C.R-C.sh-50,height:28,width:0,background:'#1682e8',color:'#1682e8',zIndex:20});
+  const lab=el('div','tag',$scene,'Combined force'); css(lab,{left:300+C.sw*.1,top:C.R-C.sh-95,fontSize:26,display:'none',zIndex:20});
+  const flipN=()=>rev?Math.floor(n/2):0;
+  function refresh(){
+    C.setN(n); arrows.forEach(a=>a.remove()); arrows.length=0;
+    for(let i=0;i<n;i++){ const h=C.hand(i), back=i>=n-flipN(); const a=el('div','arr8'+(back?' l':''),$scene); const col=back?'#e2543b':'#2fb344';
+      css(a,{left:h.x-26+(back?10:0),top:C.R-C.hy-40,width:42,background:col,color:col}); a.style.zIndex=30; arrows.push(a); }
+    const net=n-2*flipN(); comb.style.width=(Math.max(0,net)*46)+'px'; lab.style.display=net>0?'':'none';
+    cnt.textContent='Workers: '+n;
+  }
+  const bt=(t,cls,x,fn)=>button(t,{cls:'small '+cls,left:x,top:800},fn);
+  bt('➕ Add a worker','green',270,()=>{ if(n<6&&!moved){ n++; refresh(); sfx.good(); } });
+  bt('➖ Remove','white',560,()=>{ if(n>0&&!moved){ n--; refresh(); } });
+  bt('↔ Change direction','yellow',780,()=>{ if(moved) return; rev=!rev; refresh(); if(rev) info.querySelector('p').innerHTML='Some workers now pull in a <b>different direction</b>.'; else info.querySelector('p').innerHTML='Everyone pulls the <b>same direction</b>.'; });
+  const pull=bt('💪 Pull!','blue',1090,async()=>{
+    if(busy||moved) return; busy=true; const net=n-2*flipN();
+    if(net>=NEED){ sfx.win(); await slide(C.g,230,2600); arrows.forEach(a=>a.remove()); comb.remove(); lab.remove(); moved=true; confetti();
+      modal('<p class="say">It moves! 🎉</p><p class="med">Many people pulling in the <b>same direction</b> add up their <b>small forces</b> to create a <b>large force</b>.</p><p class="med" style="color:#a46a12">(Example: this statue needs 5 workers on dry sand)</p>',[['Got it!',()=>complete8(L8B,'c8b2'),'green']],1050); }
+    else { await shake(C.g); toast(n===0?'Add some workers first!':(rev&&n>=NEED?'Forces in different directions cancel each other!':'Not enough force. Add more workers!'),false); }
+    busy=false;
+  });
+  refresh();
+});
+
+/* =============== B3 · THE SECRET OF WATER =============== */
+SCENES.c8b3=S8(L8B,2,()=>{
+  bg('bg_statue_road'); el('div','title',$scene,'The Secret of Water');
+  const lane=(G,txt,wet)=>{ const b=el('div','',$scene); css(b,{position:'absolute',left:240,top:G-48,width:1350,height:100,background:wet?'rgba(120,80,30,.0)':'rgba(214,170,90,.55)',borderRadius:30,zIndex:0,transition:'background 1.5s'});
+    const t=el('div','tag y',$scene,txt); css(t,{left:250,top:G-150,fontSize:28,zIndex:30}); return b; };
+  lane(400,'Dry sand'); const bandB=lane(720,'Dry sand'); const tagB=document.querySelectorAll('.tag.y'); const tb=tagB[tagB.length-1];
+  const A=crew($scene,{x:300,G:400,s:.5,sp:46,n:3}), B=crew($scene,{x:300,G:720,s:.5,sp:46,n:3});
+  const info=say8('Same statue. Same <b>3 workers</b>. Press <b>Pull!</b>',540,95,860);
+  let phase=0, busy=false;
+  const btn=button('💪 Pull!',{cls:'blue',left:700,top:790,fontSize:36},async()=>{
+    if(busy) return; busy=true;
+    if(phase===0){ await Promise.all([shake(A.g),shake(B.g)]); toast('Too hard on dry sand!',false); info.querySelector('p').innerHTML='The statue <b>does not move</b> on dry sand.<br>Let\'s sprinkle water on the <b>lower path</b>!'; btn.textContent='💧 Pour water on the lower path'; phase=1; }
+    else if(phase===1){ const jar=img('water_jar',640,470,150,$scene); jar.style.zIndex=40; jar.style.transition='all 1s'; jar.style.top='455px';
+      const st=el('div','',$scene); css(st,{position:'absolute',left:732,top:540,width:14,height:0,background:'linear-gradient(#8fd6ff,#2d8fe0)',borderRadius:7,zIndex:39,transition:'height .6s'}); await wait(300); st.style.height='170px'; sfx.wind(1.5,700,.12);
+      await wait(900); bandB.style.background='rgba(92,58,24,.62)'; tb.textContent='Wet sand'; await wait(1200); st.remove(); jar.style.opacity=0; jar.style.transition='opacity .6s';
+      info.querySelector('p').innerHTML='The lower path is <b>wet sand</b>. Pull again!'; btn.textContent='💪 Pull again!'; phase=2; }
+    else if(phase===2){ btn.remove(); sfx.win(); shake(A.g); await slide(B.g,620,2600); confetti();
+      info.querySelector('p').innerHTML='<b>Sprinkling water on sand makes it more slippery.</b><br>So <b>less force</b> is needed to move the statue.'; complete8(L8B,'c8b3'); }
+    busy=false;
+  });
+});
+
+/* =============== B4 · BUILD THE TEMPLE =============== */
+SCENES.c8b4=S8(L8B,3,()=>{
+  bg('bg_statue_road'); el('div','title',$scene,'Build the Temple');
+  const NEED={dry:5,wet:3}; let n=2, ground='dry', busy=false, C;
+  const info=say8('<b>Mission:</b> move the statue to the temple with the <b>fewest workers</b>.',440,95,900); info.style.zIndex=30;
+  const band=el('div','',$scene); css(band,{position:'absolute',left:240,top:652,width:1350,height:96,background:'rgba(214,170,90,.5)',borderRadius:30,zIndex:0,transition:'background 1s'});
+  const build=()=>{ C&&C.g.remove(); C=crew($scene,{x:300,G:720,s:.7,sp:58,n}); };
+  const cnt=el('div','tag y',$scene,''); css(cnt,{left:262,top:100,fontSize:32,zIndex:30});
+  const gr=el('div','tag',$scene,''); css(gr,{left:262,top:160,fontSize:30,zIndex:30});
+  const show=()=>{ cnt.textContent='Workers: '+n; gr.textContent=ground==='dry'?'Ground: dry sand':'Ground: wet sand 💧'; band.style.background=ground==='dry'?'rgba(214,170,90,.5)':'rgba(92,58,24,.62)'; };
+  const reset=()=>{ busy=false; build(); show(); };
+  const bt=(t,cls,x,fn)=>button(t,{cls:'small '+cls,left:x,top:800},fn);
+  bt('➕ Worker','green',260,()=>{ if(!busy&&n<6){ n++; reset(); sfx.good(); } });
+  bt('➖ Worker','white',440,()=>{ if(!busy&&n>1){ n--; reset(); } });
+  bt('💧 Sprinkle water','yellow',610,()=>{ if(!busy){ ground='wet'; show(); sfx.good(); } });
+  bt('🏜️ Dry sand','white',850,()=>{ if(!busy){ ground='dry'; show(); } });
+  const go2=bt('🚀 Go!','blue',1030,async()=>{
+    if(busy) return; busy=true;
+    if(n>=NEED[ground]){ sfx.win(); await slide(C.g,560,3000);
+      const best=n===NEED[ground]; confetti();
+      modal(`<p class="say">Mission accomplished! 🏛️</p><p class="med">The statue reached the temple with <b>${n}</b> workers on <b>${ground==='dry'?'dry':'wet'} sand</b>.</p><p class="med">${best?'⭐ That is the <b>fewest workers</b> possible on this ground!':'Can you do it with fewer workers?'}</p><p class="med">${ground==='wet'?'Water makes the sand slippery, so less force is needed.':'Try sprinkling water on the sand!'}</p><p class="med" style="color:#a46a12">(Example numbers: dry sand needs 5 workers, wet sand needs 3)</p>`,
+        [['Try again',()=>{ reset(); },'white'],['Done ✔',()=>{ complete8(L8B,'c8b4'); reset(); },'green']],1150); return; }
+    else { await shake(C.g); toast('Not enough force! Add workers or sprinkle water.',false); }
+    busy=false;
+  });
+  reset();
+});
