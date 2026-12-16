@@ -3,11 +3,11 @@
    Lesson 1 = Stretch More (a1-a5)   Lesson 2 = More Bands (b1-b4)   + General Exercise + Keys
    Questions live in questions7.js, Keys cards in keys7.js                                        */
 const L7A={d:'d7a',o:'o7a',end:'end7a',stages:[
-  {id:'a1',name:'Warm-up',ic:'🏁'},{id:'a2',name:'Discover Rubber Power',ic:'💡'},{id:'a3',name:'Build the Car',ic:'🛠️'},
-  {id:'a4',name:'Test: Stretching Distance',ic:'🚗'},{id:'a5',name:'Apply',ic:'🎯'}]};
+  {id:'a1',name:'Warm-up',ic:'ic7_a1'},{id:'a2',name:'Discover Rubber Power',ic:'ic7_a2'},{id:'a3',name:'Build the Car',ic:'ic7_a3'},
+  {id:'a4',name:'Test: Stretching Distance',ic:'ic7_a4'},{id:'a5',name:'Apply',ic:'ic7_a5'}]};
 const L7B={d:'d7b',o:'o7b',end:'end7b',stages:[
-  {id:'b1',name:"Stretchy's Twin",ic:'⭕'},{id:'b2',name:'Garage & Fair Test',ic:'🛠️'},
-  {id:'b3',name:'Test: Number of Bands',ic:'🚗'},{id:'b4',name:'Apply',ic:'🎯'}]};
+  {id:'b1',name:"Stretchy's Twin",ic:'ic7_b1'},{id:'b2',name:'Garage & Fair Test',ic:'ic7_b2'},
+  {id:'b3',name:'Test: Number of Bands',ic:'ic7_b3'},{id:'b4',name:'Apply',ic:'ic7_b4'}]};
 ['d7a','o7a','d7b','o7b'].forEach(k=>{ state[k]=state[k]||[]; });
 function resetCh7(){ state.d7a=[]; state.o7a=[]; state.d7b=[]; state.o7b=[]; save(); }
 const first7=L=>{ let i=0; while(i<L.stages.length-1&&state[L.d].includes(L.stages[i].id)) i++; return L.stages[i].id; };
@@ -19,8 +19,8 @@ function chrome7(L,i){
   const side=el('div','',$stage); side.id='side'; let tip;
   const showTip=(t,e)=>{ tip&&tip.remove(); tip=el('div','',$stage,t); tip.id='tip'; css(tip,{top:e.offsetTop+20}); const x=tip; setTimeout(()=>x.remove(),1800); };
   S.forEach((s,k)=>{
-    const open=unl(k), b=el('div','step'+(k===i?' now':'')+(open?'':' locked'),side);
-    b.title=s.name; el('span','ic',b,s.ic); el('b','',b, done.includes(s.id)?'✅':open?'':'🔒');
+    const open=unl(k), b=el('div','step s7'+(k===i?' now':'')+(open?'':' locked'),side);
+    b.title=s.name; img(s.ic,0,0,'',b); el('b','',b, done.includes(s.id)?'✅':open?'':'🔒');
     let hold;
     b.onpointerdown=()=>{ if(!open) hold=setTimeout(()=>{ opn.push(s.id); save(); sfx.win(); go(s.id); },3000); };
     b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearTimeout(hold);
@@ -152,8 +152,8 @@ function padScene(visible=true){
   const tr=el('div','abs',$scene); css(tr,{left:150,top:695,width:1400,height:62,borderRadius:18,zIndex:1,border:'4px solid #0b3a7a',boxShadow:'0 10px 0 #0b3a7a66',
     background:'repeating-linear-gradient(90deg,#ffd21f 0 46px,transparent 46px 92px) center/100% 8px no-repeat, linear-gradient(#3b86e8,#1f5fc0)'});
   tr.style.transition='opacity .6s'; if(!visible) tr.style.opacity=0;
-  const post=el('div','abs',$scene); css(post,{left:XA-14,top:CY+W7(.80)-40,width:28,height:140,borderRadius:12,background:'linear-gradient(90deg,#8a5a22,#c98a3e,#8a5a22)',border:'3px solid #5b3a14',zIndex:2});
-  const ah=img('hook',XA-62,CY+W7(.80)-7,70); ah.style.zIndex=3; ah.style.transform='scaleX(-1)';
+  const post=el('div','abs',$scene); css(post,{left:XA-14,top:CY+W7(.80)-16,width:28,height:140,borderRadius:12,background:'linear-gradient(90deg,#8a5a22,#c98a3e,#8a5a22)',border:'3px solid #5b3a14',zIndex:2});
+  const ah=img('hook',XA-62,CY+W7(.80)+17,70); ah.style.zIndex=3; ah.style.transform='scaleX(-1)';
   return tr;
 }
 function bandLines(x1,x2,y,n,w){ // returns {set(x1,x2), del()}
@@ -161,7 +161,7 @@ function bandLines(x1,x2,y,n,w){ // returns {set(x1,x2), del()}
   const set=(a,b)=>els.forEach(e=>{ e.style.left=a+'px'; e.style.width=Math.max(0,b-a)+'px'; });
   set(x1,x2); return {els,set,del:()=>els.forEach(e=>e.remove())};
 }
-const hookOnCar=(left)=>{ const h=img('hook',left+CW-24,CY+W7(.80),56); h.style.zIndex=7; return h; };
+const hookOnCar=(left)=>{ const h=img('hook',left+CW-24,CY+W7(.80)+24,56); h.style.zIndex=7; return h; };
 const W7=f=>CW*f;
 
 /* =============== A3 · BUILD THE CAR =============== */
@@ -176,9 +176,9 @@ SCENES.a3=S7(L7A,2,()=>{
   let step=0, taped=false;
   const STEPS=[
     ['1. Remove the sail from the wind-powered car.', [['⛵ Remove sail',()=>{ c.remove(); c=car($scene,CL,CY,CW,{sail:null,mast:false}); c.style.zIndex=5; sfx.good(); toast('Sail removed!'); next(); }]]],
-    ['2. Attach a hook to the car and fix it firmly with adhesive tape.', [['🪝 Hook',()=>{ hook=hookOnCar(CL); sfx.good(); toast('Hook attached!'); }],['Adhesive tape',()=>{ if(!hook) return toast('Attach the hook first',false); const t=img('tape_roll',CL+CW-52,CY+W7(.80)-6,60); t.style.zIndex=8; t.classList.add('pop'); t.style.height='auto'; sfx.good(); toast('Fixed firmly!'); next(); }]]],
+    ['2. Attach a hook to the car and fix it firmly with adhesive tape.', [['🪝 Hook',()=>{ hook=hookOnCar(CL); sfx.good(); toast('Hook attached!'); }],['Adhesive tape',()=>{ if(!hook) return toast('Attach the hook first',false); [26,-26].forEach(a=>{ const t=div(CL+CW-8,CY+W7(.80)+34,20,62,$scene); css(t,{background:'linear-gradient(90deg,#fff1a8cc,#ffe27acc)',border:'1px solid #d3b24a',borderRadius:4,boxShadow:'0 2px 4px #0004',rotate:(a*.6)+'deg',zIndex:8}); t.classList.add('pop'); }); sfx.good(); toast('Fixed firmly!'); next(); }]]],
     ['3. Make a launching pad from the plastic board.', [['🟦 Plastic board',()=>{ trk.style.opacity=1; sfx.good(); toast('Launching pad ready!'); next(); }]]],
-    ['4. Attach the rubber band to the hook.', [['⭕ Rubber band',()=>{ bandLines(CL+CW-20,XA-10,CY+W7(.80)+22,1,12); sfx.good(); toast('Band attached!'); next(); }]]]];
+    ['4. Attach the rubber band to the hook.', [['⭕ Rubber band',()=>{ bandLines(CL+CW-20,XA-10,CY+W7(.80)+46,1,12); sfx.good(); toast('Band attached!'); next(); }]]]];
   let hook=null;
   function show(){
     info.innerHTML=`<p class="say" style="font-size:36px">${STEPS[step][0]}</p>`; tray.innerHTML='';
@@ -228,7 +228,7 @@ function bandTest(L,id,cfg){
       bands=null; flag=null;
       panel.innerHTML=`<p class="med" style="color:#e2543b">${c.label} · Trial ${ti+1} of 3</p><p class="med" style="font-size:26px;margin:6px 0">${c.how}</p>`;
       const pull=button(c.pull,{cls:'blue'},()=>{ pull.remove(); sfx.good();
-        bands=bandLines(O+10,XA-10,CY+W7(.80)+22,c.n,Math.max(7,15-c.s*.5)); panel.appendChild(rel); z.style.display=''; },panel); pull.style.position='static'; pull.style.fontSize='28px';
+        bands=bandLines(O+10,XA-10,CY+W7(.80)+46,c.n,Math.max(7,15-c.s*.5)); panel.appendChild(rel); z.style.display=''; },panel); pull.style.position='static'; pull.style.fontSize='28px';
       const rel=button('🚀 RELEASE!',{cls:'green'},async()=>{ rel.remove(); await run(c,O); },null); rel.style.position='static'; rel.style.fontSize='30px';
     }
     async function run(c,O){
@@ -296,9 +296,9 @@ SCENES.b2=S7(L7B,1,()=>{
   padScene(); el('div','title',$scene,'Garage: add a second band');
   const info=el('div','card',$scene,''); css(info,{left:170,top:92,width:1260,padding:'10px 20px'}); info.style.zIndex=12;
   const CL=300, c=car($scene,CL,CY,CW,{sail:null,mast:false}); c.style.zIndex=5; hookOnCar(CL);
-  const b1=bandLines(CL+CW-20,XA-10,CY+W7(.80)+22,1,12);
+  const b1=bandLines(CL+CW-20,XA-10,CY+W7(.80)+46,1,12);
   info.innerHTML='<p class="say" style="font-size:36px">Your car has <b>1</b> rubber band. Tap to add a <b>second</b> band to the same hook!</p>';
-  const add=button('➕ Add a 2nd band',{cls:'blue',left:170,bottom:24,fontSize:32},()=>{ add.remove(); b1.del(); bandLines(CL+CW-20,XA-10,CY+W7(.80)+22,2,12); sfx.win(); toast('2 bands!');
+  const add=button('➕ Add a 2nd band',{cls:'blue',left:170,bottom:24,fontSize:32},()=>{ add.remove(); b1.del(); bandLines(CL+CW-20,XA-10,CY+W7(.80)+46,2,12); sfx.win(); toast('2 bands!');
     info.innerHTML='<p class="say" style="font-size:36px">The 2 bands are stretched <b>together</b> by the same amount.</p>';
     wait(1600).then(()=>{ info.remove(); fairCheck([['The same car','Same'],['The same stretching distance (10 cm)','Same'],['The same starting point (0 cm)','Same'],['The same launching pad','Same'],['The number of rubber bands','Different']],()=>{ complete7(L7B,'b2'); sfx.win(); button('Test it! ➜',{cls:'center yellow',bottom:40,fontSize:38},()=>go('b3')); }); }); });
   add.style.zIndex=12;

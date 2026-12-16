@@ -109,13 +109,16 @@ function go(name, arg){
   corner();
 }
 function bg(name){ $scene.style.backgroundImage=`url(${name}.webp)`; }
+const ICONMAP={'⏮':'ui_prev','🔁':'ui_replay','🏠':'ui_home','⏭':'ui_next','🔊':'ui_snd_on','🔇':'ui_snd_off','⛶':'ui_full'};
+function skinIcon(b){ const k=ICONMAP[b.textContent.trim()]; if(k){ b.textContent=''; b.dataset.ic=k; b.style.backgroundImage=`url(${k}.webp)`; b.classList.add('ic3d'); } }
 function corner(){
   const s=el('button','round',$stage,state.muted?'🔇':'🔊'); css(s,{right:16,top:14});
-  s.onclick=()=>{ state.muted=!state.muted; save(); s.textContent=state.muted?'🔇':'🔊'; if(state.muted&&actx) actx.suspend(); sfx.click(); };
+  s.onclick=()=>{ state.muted=!state.muted; save(); s.style.backgroundImage=`url(${state.muted?'ui_snd_off':'ui_snd_on'}.webp)`; if(state.muted&&actx) actx.suspend(); sfx.click(); };
   if(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen){
     const f=el('button','round',$stage,'⛶'); css(f,{right:104,top:14});
     f.onclick=()=>{ const d=document, r=d.documentElement; (d.fullscreenElement||d.webkitFullscreenElement) ? (d.exitFullscreen||d.webkitExitFullscreen).call(d) : (r.requestFullscreen||r.webkitRequestFullscreen).call(r); };
   }
+  $stage.querySelectorAll('button.round').forEach(skinIcon);
 }
 let nextBtn;
 function chrome(i){
@@ -158,13 +161,33 @@ function conclude(id, obs, con, extra){
 }
 
 /* ---------- menus ---------- */
+const CHAPTERS=[
+ {n:1,t:'Nature in Our Surroundings',L:["Let's Find Living Organisms.","How to Observe","Colors and Shapes of Living Organisms","Different Places... Different Living Organisms","Desert Living Organisms"]},
+ {n:2,t:'How Insects Grow',L:["Eggs and Larvae","Pupae and Adults","Body Structure of Adults"]},
+ {n:3,t:'How Plants Grow',L:["Sowing Seeds","After Sprouting","Flowers and Fruits","The Plant Body"]},
+ {n:4,t:'Properties of Light',L:["How Sunlight Travels","Gathering Light.","Shadows and the Sun (1)","Shadows and the Sun (2)","Sun and Shade"]},
+ {n:5,t:'Properties of Sound',L:["How Sound is Produced","Volume of Sound and Vibration.","How Sound Travels"]},
+ {n:6,t:'The Force of Wind',go:'lessons',L:["Wind-Powered Cars.","Sail Size."]},
+ {n:7,t:'The Force of Rubber',go:'lessons7',L:["Rubber Band-Powered Cars.","Power of Rubber Bands"]},
+ {n:8,t:'Soil, Water, and Life in Egypt',go:'c8open',L:["The Relationship Between the Ground and Water.","Transporting Giant Stone Statues."]}];
 SCENES.chapters=()=>{
-  bg('bg_chapters');
-  const t=el('div','title',$scene,'Grade 4 Science'); t.style.fontSize='54px';
-  const mk=(x,pic,label,fn,locked)=>{ const b=el('button','choose'+(locked?' lock':''),$scene); css(b,{left:x,top:200,width:490}); img(pic,0,0,490,b).style.height='345px'; b.querySelector('img').style.objectFit='cover'; b.querySelector('img').style.borderRadius='24px'; el('span','',b,label); b.style.fontSize='1px'; b.onclick=fn; b.querySelector('span').style.fontSize='28px'; };
-  mk(50,'card_ch6','Chapter 6 · Force of Wind',()=>{sfx.click();go('lessons')});
-  mk(555,'card_ch7','Chapter 7 · Force of Rubber',()=>{sfx.click();go('lessons7')});
-  mk(1060,'card_ch8','Chapter 8 · Secrets Beneath Our Feet',()=>{sfx.click();go('c8open')});
+  bg('bg_home3d');
+  const pn=el('div','',$scene); css(pn,{position:'absolute',left:100,top:96,width:1400,height:790,borderRadius:50,background:'linear-gradient(180deg,#ffffffd9,#eaf3ffd9)',border:'6px solid #ffffff',boxShadow:'0 18px 40px #2a4a8a55'});
+  const t=el('div','title',$scene,'🔬 Grade 4 Science'); t.style.fontSize='52px';
+  CHAPTERS.forEach((C,k)=>{
+    const x=140+(k%4)*345, y=(k<4?165:510);
+    const open=!!C.go||state.openCh&&state.openCh.includes(C.n);
+    const b=el('button','choose',$scene); css(b,{left:x,top:y,width:330,zIndex:3});
+    const im=img('home_ch_'+C.n,0,0,330,b); im.style.height='auto'; im.style.filter='drop-shadow(0 10px 10px #0005)';
+    const cap=el('span','',b,C.t); css(cap,{fontSize:25,padding:'8px 14px',borderWidth:4,whiteSpace:'normal',width:300,lineHeight:'1.2',marginTop:12,background:open?'#0f4c96':'#6b7a90',borderColor:open?'#ffd21f':'#c7ced8'});
+    if(!open){ im.style.filter='grayscale(.85) brightness(.75)'; const lk=img('ui_lock',100,10,120,b); lk.style.setProperty('position','absolute','important'); lk.style.left='105px'; lk.style.top='14px'; lk.style.width='120px'; lk.style.filter='drop-shadow(0 6px 8px #0007)'; }
+    let hold,held=false;
+    b.onpointerdown=()=>{ held=false; if(!open) hold=setTimeout(()=>{ held=true; state.openCh=(state.openCh||[]).concat(C.n); save(); sfx.win(); go('chapters'); },3000); };
+    b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearTimeout(hold);
+    b.onclick=()=>{ if(held) return; sfx.click(); if(open&&C.go) go(C.go);
+      else if(open) modal('<p class="say">Chapter '+C.n+': '+C.t+'</p><p class="med">Coming soon!</p>',[['OK',null,'blue']],900);
+      else modal('<p class="say">🔒 Chapter '+C.n+': '+C.t+'</p><p class="med" style="text-align:left;line-height:1.5">'+C.L.map((l,i)=>'<b>Lesson '+(i+1)+':</b> '+l).join('<br>')+'</p><p class="med"><i>Coming soon!</i></p>',[['OK',null,'blue']],1000); };
+  });
 };
 SCENES.lessons=()=>{
   bg('bg_lessons'); img('logo_wind_force',560,0,480);

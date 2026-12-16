@@ -43,6 +43,8 @@ const Music8=(()=>{
   return { start(){ if(timer||state.muted) return; if(!audio()) return; timer=setInterval(tick,300); tick(); },
            stop(){ if(timer){ clearInterval(timer); timer=null; } } };
 })();
+const _modal8=modal;
+modal=function(...a){ const d=_modal8(...a); if(current.startsWith('c8')) d.style.background='rgba(255,243,205,.6)'; return d; };
 const _go8=go;
 go=function(n,a){ try{ (typeof n==='string'&&n.startsWith('c8'))?Music8.start():Music8.stop(); }catch(e){} return _go8(n,a); };
 document.addEventListener('click',()=>{ try{ if(current.startsWith('c8')) Music8.start(); }catch(e){} },true);
@@ -99,33 +101,44 @@ SCENES.c8menu=()=>{
   button('🔄 New class',{cls:'small white',right:200,top:20},()=>modal('<p class="say">Start again for a new class?</p><p class="med">Chapter 8 stages will be locked again.</p>',[['Cancel',null,'white'],['Yes, restart',()=>{resetCh8();go('c8menu')},'']],900));
 };
 
-/* =============== LESSON 1 · A1 · RAIN MYSTERY =============== */
+/* ---------- a plant drawn in code: set(0..1 wilt, ms), grow(size) ---------- */
+function plant8(parent,x,y,w,soil,start){
+  /* image plant: soil 'clay'|'sandy'; states seedling / grown / wilted (sandy only). API: set(0|1) wilt, grow(size) */
+  const k=soil==='clay'?'clay':'sand', h=w*1.25, d=div(x,y,w,h,parent), im={};
+  (k==='clay'?['seedling','grown']:['seedling','wilted','grown']).forEach(n=>{ const e=img('pl_'+k+'_'+n,0,0,w,d); css(e,{position:'absolute',left:0,top:0,width:w,height:h,opacity:0,transition:'opacity .9s ease',filter:'drop-shadow(0 8px 8px #0004)'}); im[n]=e; });
+  d.style.transformOrigin='50% 100%'; d.style.transition='transform 1s cubic-bezier(.3,1.6,.5,1)';
+  let cur=start||'grown'; im[cur].style.opacity=1;
+  const show=(n,ms)=>{ if(!im[n]||n===cur) return wait(ms||1); im[cur].style.transitionDuration=(ms/1000)+'s'; im[n].style.transitionDuration=(ms/1000)+'s'; im[cur].style.opacity=0; im[n].style.opacity=1; cur=n;
+    d.style.transform=n==='grown'?'scale(1.04)':n==='seedling'?'scale(.96)':'scale(1)'; return wait(ms); };
+  d.set=(t,ms=1600)=>show(t>=.5&&k==='sand'?'wilted':'grown',ms);
+  d.grow=(sz,ms=1600)=>show(sz<=.6?'seedling':'grown',ms);
+  return d;
+}
+function stamp8(text,x,y,color){ const s=el('div','',$scene,text); css(s,{position:'absolute',left:x,top:y,padding:'8px 26px',border:'7px solid '+(color||'#c2263f'),color:color||'#c2263f',borderRadius:14,fontSize:44,fontWeight:900,rotate:'-8deg',background:'#fff8',zIndex:30,transform:'scale(2.4)',opacity:0,transition:'all .35s cubic-bezier(.3,1.6,.5,1)'}); setTimeout(()=>{ s.style.transform='scale(1)'; s.style.opacity=1; },30); return s; }
+
+/* =============== LESSON 1 · A1 · CASE FILE: THE THIRSTY PLANT =============== */
 SCENES.c8a1=S8(L8A,0,()=>{
-  bg('bg_rain8'); el('div','title',$scene,'Rain Mystery');
-  const kk=stand('kiko_think',240,230,800,$scene); kk.classList.add('float');
-  const clay=stand('clay_char',560,300,790), sandy=stand('sandy_char',1090,300,790);
-  const tg=(t,x)=>{ const e=el('div','tag',$scene,t); css(e,{left:x,top:808,fontSize:30}); return e; }; tg('Clay soil',600); tg('Sandy soil',1070);
-  const cl1=img('cloud_rain',500,120,380), cl2=img('cloud_rain',1030,120,380); cl1.classList.add('float'); cl2.classList.add('float');
-  const pud=(x)=>{ const p=el('div','',$scene); css(p,{position:'absolute',left:x,top:782,width:0,height:30,borderRadius:'50%',background:'radial-gradient(#7fd0ff,#2d8fe0)',opacity:.85,transition:'all 1.6s ease-out',zIndex:3}); return p; };
-  const pc=pud(570), ps=pud(1100);
-  const drops=[]; const mkDrops=(x0,x1)=>{ for(let n=0;n<26;n++){ const d=el('div','rd8',$scene); css(d,{left:x0+Math.random()*(x1-x0),top:270}); d.style.setProperty('--fall','500px'); d.style.animationDelay=(Math.random()*.75)+'s'; drops.push(d); } };
-  const q=ask8('Which soil will dry faster after the rain?',['Clay soil','Sandy soil'],pick=>{
-    const rain=button('☔ Make it rain!',{cls:'blue',left:690,top:105,fontSize:40},()=>{
-      rain.remove(); sfx.wind(3,900,.18); mkDrops(530,860); mkDrops(1060,1390); drops.forEach(d=>d.style.opacity=1);
-      setTimeout(()=>{ pc.style.width='310px'; pc.style.left='565px'; ps.style.width='170px'; ps.style.left='1160px'; },900);
-      setTimeout(()=>{ drops.forEach(d=>d.remove()); ps.style.transition='all 1.8s ease-in'; ps.style.width='0px'; ps.style.left='1245px'; },3200);
-      setTimeout(()=>{
-        toast(pick==='Sandy soil'?'Good prediction!':'Look carefully!',pick==='Sandy soil');
-        const r=say8('<b>The sand dries faster than clay.</b>',430,105,720);
-        setTimeout(()=>{ r.remove(); const w=say8('Same rain. Different results.<br><b>WHY?</b> 🤔',420,95,740); w.style.zIndex=20; complete8(L8A,'c8a1'); },2600);
-      },5400);
-    }); rain.style.zIndex=30;
-  },430,100,740);
+  bg('bg_rain8'); el('div','title',$scene,'🔎 Case File: The Thirsty Plant');
+  const kk=stand('kiko_think',235,230,800,$scene); kk.classList.add('float');
+  const P1=plant8($scene,640,440,250,'clay'), P2=plant8($scene,1120,440,250,'sandy');
+  const tg=(t,x)=>{ const e=el('div','tag y',$scene,t); css(e,{left:x,top:392,fontSize:30}); }; tg('Plant A · clay soil',630); tg('Plant B · sandy soil',1100);
+  const cl1=img('cloud_rain',580,110,380), cl2=img('cloud_rain',1060,110,380); cl1.classList.add('float'); cl2.classList.add('float');
+  const drops=[]; const mkDrops=(x0,x1)=>{ for(let n=0;n<26;n++){ const d=el('div','rd8',$scene); css(d,{left:x0+Math.random()*(x1-x0),top:260}); d.style.setProperty('--fall','480px'); d.style.animationDelay=(Math.random()*.75)+'s'; d.style.opacity=1; drops.push(d); } };
+  const info=say8('Kiko planted two plants. <b>Same seeds. Same rain.</b>',420,95,860);
+  const rain=button('☔ Make it rain!',{cls:'blue',left:690,top:795,fontSize:40},()=>{
+    rain.remove(); sfx.wind(3,900,.18); mkDrops(600,880); mkDrops(1080,1360);
+    setTimeout(()=>drops.forEach(d=>d.remove()),3200);
+    setTimeout(()=>{ info.querySelector('p').innerHTML='Both plants are happy. 🌱 Now let\'s wait a few days…'; const sun=button('☀️ 3 days later',{cls:'yellow',left:690,top:795,fontSize:40},async()=>{
+      sun.remove(); sfx.good(); const day=el('div','tag',$scene,'☀️ Day 3'); css(day,{left:740,top:330,fontSize:48,zIndex:30});
+      await Promise.all([P1.set(0,800),P2.set(1,2400)]); sfx.bad();
+      info.querySelector('p').innerHTML='<b>Plant A</b> is fine. <b>Plant B</b> is thirsty! 🥀<br>Same rain. Different results. <b>WHY?</b>';
+      stamp8('CASE OPENED',780,590,'#c2263f'); complete8(L8A,'c8a1'); },'' ); },3400);
+  }); rain.style.zIndex=30;
 });
 
 /* =============== A2 · MEET THE SOILS =============== */
 SCENES.c8a2=S8(L8A,1,()=>{
-  bg('bg_zoom8'); el('div','title',$scene,'Meet the Soils');
+  bg('bg_zoom8'); el('div','title',$scene,'🔎 Clue 1: Meet the Soils');
   stand('clay_char',270,190,420,$scene); const zc=img('soil_clay_zoom',470,95,320); const zs=img('soil_sand_zoom',800,95,320); stand('sandy_char',1150,190,420,$scene);
   const t1=el('div','tag',$scene,'Clay soil'); css(t1,{left:480,top:445,fontSize:30}); const t2=el('div','tag',$scene,'Sandy soil'); css(t2,{left:830,top:445,fontSize:30});
   const card=el('div','card',$scene); css(card,{left:300,top:500,width:1160,padding:'12px 20px'});
@@ -140,7 +153,7 @@ SCENES.c8a2=S8(L8A,1,()=>{
 
 /* =============== A3 · WATER ESCAPE =============== */
 SCENES.c8a3=S8(L8A,2,()=>{
-  bg('bg_maze8'); el('div','title',$scene,'Help the Water Escape!');
+  bg('bg_maze8'); el('div','title',$scene,'🔎 Clue 2: Water Escape');
   const W=600,H=440, X=[255,935], Y=225;
   const mk=(x,kind)=>{ const c=document.createElement('canvas'); c.width=W; c.height=H; $scene.appendChild(c); css(c,{position:'absolute',left:x,top:Y,borderRadius:34,border:'6px solid #fff3',background:'#8a4a1f',zIndex:3});
     const g=c.getContext('2d'); let seed=kind==='clay'?11:7; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
@@ -172,7 +185,7 @@ SCENES.c8a3=S8(L8A,2,()=>{
 
 /* =============== A4 · WATER RACE =============== */
 SCENES.c8a4=S8(L8A,3,()=>{
-  bg('bg_race8'); el('div','title',$scene,'The Water Race');
+  bg('bg_race8'); el('div','title',$scene,'🔎 Clue 3: The Water Race');
   const kk=img('kiko_hello',235,330,190); kk.classList.add('float');
   const rig=(x,kind)=>{ const w=el('div','',$scene); css(w,{position:'absolute',left:x,top:330,width:250,height:250});
     const c=el('img','',w); c.src='container_empty.webp'; css(c,{position:'absolute',left:0,top:0,width:250,pointerEvents:'none'});
@@ -208,32 +221,33 @@ SCENES.c8a4=S8(L8A,3,()=>{
   }
 });
 
-/* =============== A5 · KIKO'S FARM =============== */
+/* =============== A5 · SOLVE THE CASE: KIKO'S FARM =============== */
 SCENES.c8a5=S8(L8A,4,()=>{
-  bg('bg_apply8'); el('div','title',$scene,"Kiko's Farm");
+  bg('bg_apply8'); el('div','title',$scene,"🔎 Solve the Case: Kiko's Farm");
   const kk=img('kiko_think',245,560,150); kk.classList.add('float');
-  const info=say8('Where should Kiko plant his seeds? <b>Tap a field!</b>',420,640,1100);
-  const seen={};
+  const info=say8('Where will Kiko\'s plants stay <b>happy</b>? Plant a seed in each field, then wait a week!',420,625,1100);
+  const seen={}, F={};
   const field=(x,bgn,label,kind)=>{
-    const f=el('button','hz8',$scene); css(f,{left:x,top:100,width:600,height:500,borderRadius:40,border:'8px solid #e2ae3a',backgroundImage:`url(${bgn}.webp)`,backgroundSize:'cover',backgroundPosition:'center',zIndex:5});
+    const f=el('div','',$scene); css(f,{position:'absolute',left:x,top:100,width:600,height:500,borderRadius:40,border:'8px solid #e2ae3a',backgroundImage:`url(${bgn}.webp)`,backgroundSize:'cover',backgroundPosition:'center',zIndex:5});
     const t=el('div','tag',$scene,label); css(t,{left:x+90,top:560,fontSize:30,zIndex:9});
-    f.onclick=()=>{ if(seen[kind]) return; seen[kind]=true; sfx.click(); f.style.cursor='default';
-      const row=[0,1,2,3,4].map(i=>{ const p=el('div','',$scene,kind==='nile'?'🌱':'🌰'); css(p,{position:'absolute',left:x+60+i*105,top:430,fontSize:80,zIndex:9,transform:'scale(.2)',transition:`all .9s ${i*.2}s`}); return p; });
-      setTimeout(()=>row.forEach(p=>{ if(kind==='nile'){ p.textContent='🌿'; p.style.transform='scale(1.5) translateY(-18px)'; } else { p.style.transform='scale(1)'; } }),60);
-      for(let i=0;i<8;i++){ const d=el('div','rd8',$scene); css(d,{left:x+70+Math.random()*460,top:130}); d.style.setProperty('--fall',kind==='nile'?'260px':'420px'); d.style.animationDuration=kind==='nile'?'1.6s':'.5s'; d.style.opacity=1; d.style.animationDelay=Math.random()+'s'; d.style.zIndex=8; setTimeout(()=>d.remove(),4200); }
-      if(kind==='desert') setTimeout(()=>row.forEach(p=>{ p.textContent='🥀'; }),1800);
-      info.querySelector('p').innerHTML=kind==='nile'?'<b>Nile River silt</b> is suitable for farming because it <b>retains water and nutrients</b> for a long time.':'In the <b>Egyptian desert</b> water passes quickly through sand, so <b>special farming methods</b> are used to conserve water.';
-      info.style.left='420px'; sfx.good();
-      if(seen.nile&&seen.desert){ setTimeout(()=>{ info.querySelector('p').innerHTML='<b>Nile silt:</b> retains water and nutrients. <b>Desert sand:</b> water passes quickly, so we use special farming methods.'; complete8(L8A,'c8a5'); confetti(); },3500); } };
+    const b=button('🌱 Plant a seed',{cls:'small green',left:x+190,top:500},()=>{ b.remove(); sfx.good(); F[kind]=plant8($scene,x+185,235,230,kind==='nile'?'clay':'sandy','seedling'); F[kind].style.zIndex=9; seen[kind]=1; if(seen.nile&&seen.desert) ff.style.display=''; }); b.style.zIndex=9;
   };
   field(260,'bg_nile_farm','Nile River silt','nile'); field(940,'bg_desert_farm','Desert sand','desert');
+  const ff=button('⏩ One week later',{cls:'yellow',left:690,top:812,fontSize:34},async()=>{
+    ff.remove(); sfx.good(); const drops=[];
+    for(let i=0;i<10;i++){ const d=el('div','rd8',$scene); css(d,{left:960+Math.random()*440,top:150,zIndex:9}); d.style.setProperty('--fall','380px'); d.style.animationDuration='.5s'; d.style.opacity=1; d.style.animationDelay=Math.random()+'s'; drops.push(d); setTimeout(()=>d.remove(),2500); }
+    await Promise.all([F.nile.grow(1.15,2200),F.desert.set(1,2600)]);
+    info.querySelector('p').innerHTML='<b>Nile River silt</b> retains water and nutrients for a long time, so the plant grows. In the desert, water passes quickly through sand… <b>the plant is thirsty!</b>';
+    const sp=button('💧 Use a special farming method',{cls:'blue',left:560,top:812,fontSize:32},async()=>{
+      sp.remove(); sfx.win(); F.desert.set(0,1800); info.querySelector('p').innerHTML='<b>Special farming methods</b> are used in the Egyptian desert to <b>conserve water</b>.'; stamp8('CASE SOLVED ✔',660,330,'#2f9e44'); confetti(); complete8(L8A,'c8a5'); }); sp.style.zIndex=30;
+  }); ff.style.display='none'; ff.style.zIndex=30;
 });
 
 /* =============== A6 · APPLY =============== */
 SCENES.c8a6=S8(L8A,5,()=>applyScene(L8A_Q,[],()=>{ complete8(L8A,'c8a6'); go('c8enda'); },'bg_apply8'));
 
 function endScreen8(msg,nextLabel,nextFn){
-  bg('bg_ch8_lessons'); const c=el('div','title',$scene,'🎉 LESSON COMPLETE! 🎉'); c.style.fontSize='48px';
+  bg('bg_ch8_lessons'); const c=el('div','title',$scene,'🔎 CASE CLOSED! 🎉'); c.style.fontSize='48px';
   const k=img('kiko_happy',260,420,300); k.classList.add('float');
   const k2=el('div','card',$scene,`<p class="med" style="font-size:32px"><b>${msg}</b></p>`); css(k2,{left:640,top:260,width:850,padding:'16px 26px'}); k2.style.zIndex=5;
   confetti(); sfx.win();
@@ -292,10 +306,10 @@ SCENES.c8b2=S8(L8B,1,()=>{
     cnt.textContent='Workers: '+n;
   }
   const bt=(t,cls,x,fn)=>button(t,{cls:'small '+cls,left:x,top:800},fn);
-  bt('➕ Add a worker','green',270,()=>{ if(n<6&&!moved){ n++; refresh(); sfx.good(); } });
-  bt('➖ Remove','white',560,()=>{ if(n>0&&!moved){ n--; refresh(); } });
-  bt('↔ Change direction','yellow',780,()=>{ if(moved) return; rev=!rev; refresh(); if(rev) info.querySelector('p').innerHTML='Some workers now pull in a <b>different direction</b>.'; else info.querySelector('p').innerHTML='Everyone pulls the <b>same direction</b>.'; });
-  const pull=bt('💪 Pull!','blue',1090,async()=>{
+  bt('➕ Add a worker','green',230,()=>{ if(n<6&&!moved){ n++; refresh(); sfx.good(); } });
+  bt('➖ Remove','white',480,()=>{ if(n>0&&!moved){ n--; refresh(); } });
+  bt('↔ Change direction','yellow',670,()=>{ if(moved) return; rev=!rev; refresh(); if(rev) info.querySelector('p').innerHTML='Some workers now pull in a <b>different direction</b>.'; else info.querySelector('p').innerHTML='Everyone pulls the <b>same direction</b>.'; });
+  const pull=bt('💪 Pull!','blue',1030,async()=>{
     if(busy||moved) return; busy=true; const net=n-2*flipN();
     if(net>=NEED){ sfx.win(); await slide(C.g,230,2600); arrows.forEach(a=>a.remove()); comb.remove(); lab.remove(); moved=true; confetti();
       modal('<p class="say">It moves! 🎉</p><p class="med">Many people pulling in the <b>same direction</b> add up their <b>small forces</b> to create a <b>large force</b>.</p><p class="med" style="color:#a46a12">(Example: this statue needs 5 workers on dry sand)</p>',[['Got it!',()=>complete8(L8B,'c8b2'),'green']],1050); }

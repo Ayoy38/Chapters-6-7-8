@@ -118,8 +118,8 @@ SCENES.s2=()=>{
     } else { if(h) h.on=false; papers.forEach(e=>{ move(e,{left:e.home[0],top:e.home[1]},600); e.style.rotate='0deg'; }); }
     ob.innerHTML=open?'🪟 CLOSE THE WINDOW':'🪟 OPEN THE WINDOW'; view();
   };
-  const ob=button('🪟 OPEN THE WINDOW',{left:400,bottom:30},toggle);
-  const reveal=button('👻 REVEAL THE INVISIBLE',{cls:'blue',left:880,bottom:30},b=>{ shown=!shown; b.innerHTML=shown?'🙈 Hide the wind':'👻 REVEAL THE INVISIBLE'; view(); });
+  const ob=button('🪟 OPEN THE WINDOW',{left:230,bottom:30},toggle);
+  const reveal=button('👻 REVEAL THE INVISIBLE',{cls:'blue',left:690,bottom:30},b=>{ shown=!shown; b.innerHTML=shown?'🙈 Hide the wind':'👻 REVEAL THE INVISIBLE'; view(); });
   reveal.disabled=true;
   const learn=button('What did we learn? ➜',{cls:'green small',right:30,top:120},()=>{
     modal(`<p class="say" style="font-size:96px;color:#1682e8">🌬️ WIND FORCE</p><div style="position:relative;height:230px"><img src="wind_push.webp" style="left:200px;top:10px;width:260px" class="float"><img src="box.webp" style="left:490px;top:40px;width:190px;transition:left 2.5s" id="kb"></div>`,
