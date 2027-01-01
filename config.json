@@ -1,0 +1,729 @@
+{
+  "app": {
+    "title": "Grade 4 Science",
+    "subtitle": "Chapters 6, 7 and 8",
+    "lang": "en",
+    "version": "1.0.0",
+    "storageKey": "windrush",
+    "cacheName": "grade4-science-v2",
+    "assetPath": "assets/",
+    "startScene": "chapters",
+    "stage": {
+      "width": 1600,
+      "height": 900
+    },
+    "defaultState": {
+      "done": [],
+      "open": [],
+      "color": "green",
+      "muted": false
+    },
+    "carColors": {
+      "green": "#6ab514",
+      "blue": "#0a8af5",
+      "orange": "#f86b05"
+    },
+    "scripts": [
+      "js/runtime.js",
+      "js/assets.js",
+      "js/questions.js",
+      "js/core.js",
+      "js/stages1.js",
+      "js/stages2.js",
+      "js/lesson2.js",
+      "js/keys.js",
+      "js/questions7.js",
+      "js/keys7.js",
+      "js/ch7.js",
+      "js/questions8.js",
+      "js/keys8.js",
+      "js/ch8.js"
+    ]
+  },
+  "loader": {
+    "timeoutMs": 25000,
+    "restConcurrency": 3,
+    "label": "Loading..."
+  },
+  "progress": {
+    "openAllStages": false
+  },
+  "ui": {
+    "unlockHoldMs": 3000,
+    "toastMs": 1600,
+    "tipMs": 1800,
+    "confettiCount": 90,
+    "confettiMs": 3500,
+    "confettiColors": [
+      "#ffd21f",
+      "#ff8a1f",
+      "#1682e8",
+      "#35b52d",
+      "#e2543b",
+      "#b05ce0"
+    ]
+  },
+  "sound": {
+    "click": {
+      "freq": 520,
+      "duration": 0.07
+    },
+    "good": [
+      {
+        "freq": 660,
+        "duration": 0.15
+      },
+      {
+        "freq": 880,
+        "duration": 0.2,
+        "delay": 0.12
+      }
+    ],
+    "bad": [
+      {
+        "freq": 220,
+        "duration": 0.25,
+        "type": "sawtooth",
+        "volume": 0.1
+      },
+      {
+        "freq": 170,
+        "duration": 0.3,
+        "delay": 0.18,
+        "type": "sawtooth",
+        "volume": 0.1
+      }
+    ],
+    "win": [523, 659, 784, 1047],
+    "winStep": 0.13,
+    "winDuration": 0.3,
+    "hitTone": {
+      "freq": 130,
+      "duration": 0.18,
+      "type": "sine",
+      "volume": 0.5
+    },
+    "hitNoise": {
+      "duration": 0.12,
+      "freq": 1200,
+      "volume": 0.3
+    },
+    "wind": {
+      "duration": 2,
+      "freq": 550,
+      "volume": 0.25
+    }
+  },
+  "chapters": [
+    {
+      "n": 1,
+      "title": "Nature in Our Surroundings",
+      "lessons": [
+        "Let's Find Living Organisms.",
+        "How to Observe",
+        "Colors and Shapes of Living Organisms",
+        "Different Places... Different Living Organisms",
+        "Desert Living Organisms"
+      ]
+    },
+    {
+      "n": 2,
+      "title": "How Insects Grow",
+      "lessons": [
+        "Eggs and Larvae",
+        "Pupae and Adults",
+        "Body Structure of Adults"
+      ]
+    },
+    {
+      "n": 3,
+      "title": "How Plants Grow",
+      "lessons": [
+        "Sowing Seeds",
+        "After Sprouting",
+        "Flowers and Fruits",
+        "The Plant Body"
+      ]
+    },
+    {
+      "n": 4,
+      "title": "Properties of Light",
+      "lessons": [
+        "How Sunlight Travels",
+        "Gathering Light.",
+        "Shadows and the Sun (1)",
+        "Shadows and the Sun (2)",
+        "Sun and Shade"
+      ]
+    },
+    {
+      "n": 5,
+      "title": "Properties of Sound",
+      "lessons": [
+        "How Sound is Produced",
+        "Volume of Sound and Vibration.",
+        "How Sound Travels"
+      ]
+    },
+    {
+      "n": 6,
+      "title": "The Force of Wind",
+      "go": "lessons",
+      "lessons": ["Wind-Powered Cars.", "Sail Size."]
+    },
+    {
+      "n": 7,
+      "title": "The Force of Rubber",
+      "go": "lessons7",
+      "lessons": ["Rubber Band-Powered Cars.", "Power of Rubber Bands"]
+    },
+    {
+      "n": 8,
+      "title": "Soil, Water, and Life in Egypt",
+      "go": "c8open",
+      "lessons": [
+        "The Relationship Between the Ground and Water.",
+        "Transporting Giant Stone Statues."
+      ]
+    }
+  ],
+  "chapter6": {
+    "lesson1": {
+      "homeScene": "opening",
+      "endScene": "ending",
+      "stages": [
+        {
+          "id": "s1",
+          "name": "No Hands Challenge"
+        },
+        {
+          "id": "s2",
+          "name": "The Invisible Power"
+        },
+        {
+          "id": "s3",
+          "name": "Push or Pull?"
+        },
+        {
+          "id": "s4",
+          "name": "Force Arcade"
+        },
+        {
+          "id": "s5",
+          "name": "Push Power Challenge"
+        },
+        {
+          "id": "s6",
+          "name": "Wind Garage"
+        },
+        {
+          "id": "s7",
+          "name": "Wind Racing Lab"
+        },
+        {
+          "id": "s8",
+          "name": "Apply"
+        }
+      ],
+      "parts": [
+        ["s1", "car_body_green", "Car body"],
+        ["s2", "axle_rod", "Wooden rods"],
+        ["s3", "tape_roll", "Adhesive tape"],
+        ["s4", "wheel", "Four wheels"],
+        ["s5", "sail_flat", "Sail"]
+      ],
+      "bookResults": [
+        [60, 160],
+        [58, 157],
+        [62, 163]
+      ],
+      "mazeTimeSec": 30
+    },
+    "lesson2": {
+      "homeScene": "lessons",
+      "endScene": "ending2",
+      "stages": [
+        {
+          "id": "s21",
+          "name": "Which Sail Will Win?",
+          "icon": 2
+        },
+        {
+          "id": "s22",
+          "name": "Fair Test Check",
+          "icon": 3
+        },
+        {
+          "id": "s23",
+          "name": "Wind Garage",
+          "icon": 6
+        },
+        {
+          "id": "s24",
+          "name": "Sail Size Test",
+          "icon": 7
+        },
+        {
+          "id": "s25",
+          "name": "Results & Conclusion",
+          "icon": 5
+        },
+        {
+          "id": "s26",
+          "name": "Apply",
+          "icon": 8
+        },
+        {
+          "id": "s27",
+          "name": "Egypt's Wisdom",
+          "icon": 4
+        }
+      ],
+      "bookResults": {
+        "small": [60, 58, 62],
+        "large": [160, 157, 163]
+      }
+    }
+  },
+  "chapter7": {
+    "lesson1": {
+      "doneKey": "d7a",
+      "openKey": "o7a",
+      "end": "end7a",
+      "stages": [
+        {
+          "id": "a1",
+          "name": "Warm-up",
+          "ic": "ic7_a1"
+        },
+        {
+          "id": "a2",
+          "name": "Discover Rubber Power",
+          "ic": "ic7_a2"
+        },
+        {
+          "id": "a3",
+          "name": "Build the Car",
+          "ic": "ic7_a3"
+        },
+        {
+          "id": "a4",
+          "name": "Test: Stretching Distance",
+          "ic": "ic7_a4"
+        },
+        {
+          "id": "a5",
+          "name": "Apply",
+          "ic": "ic7_a5"
+        }
+      ],
+      "test": {
+        "head": "Test: Stretching Distance",
+        "col": "Stretching distance",
+        "fair": [
+          ["The same car", "Same"],
+          ["The same rubber band", "Same"],
+          ["The same starting point (0 cm)", "Same"],
+          ["The same launching pad", "Same"],
+          ["How far the band is stretched", "Different"],
+          ["The same way of measuring (measuring tape)", "Same"]
+        ],
+        "conds": [
+          {
+            "label": "5 cm",
+            "s": 5,
+            "n": 1,
+            "res": [35, 38, 36],
+            "pull": "⬅ Stretch the band 5 cm",
+            "how": "Stretch the band <b>5 cm</b>, then let go."
+          },
+          {
+            "label": "10 cm",
+            "s": 10,
+            "n": 1,
+            "res": [72, 75, 78],
+            "pull": "⬅ Stretch the band 10 cm",
+            "how": "Stretch the band <b>10 cm</b>, then let go."
+          }
+        ],
+        "obs": "When the rubber band is stretched farther, the car starts moving at a higher speed and travels a longer distance before it stops.",
+        "con": "As the rubber band is stretched farther, its force increases. The force acting on objects increases, so objects move faster and travel a longer distance.",
+        "nextId": "a5"
+      }
+    },
+    "lesson2": {
+      "doneKey": "d7b",
+      "openKey": "o7b",
+      "end": "end7b",
+      "stages": [
+        {
+          "id": "b1",
+          "name": "Stretchy's Twin",
+          "ic": "ic7_b1"
+        },
+        {
+          "id": "b2",
+          "name": "Garage & Fair Test",
+          "ic": "ic7_b2"
+        },
+        {
+          "id": "b3",
+          "name": "Test: Number of Bands",
+          "ic": "ic7_b3"
+        },
+        {
+          "id": "b4",
+          "name": "Apply",
+          "ic": "ic7_b4"
+        }
+      ],
+      "test": {
+        "head": "Test: Number of Bands",
+        "col": "Number of rubber bands",
+        "fair": [
+          ["The same car", "Same"],
+          ["The same stretching distance (10 cm)", "Same"],
+          ["The same starting point (0 cm)", "Same"],
+          ["The number of rubber bands", "Different"]
+        ],
+        "conds": [
+          {
+            "label": "1 band",
+            "s": 10,
+            "n": 1,
+            "res": [72, 75, 78],
+            "pull": "⬅ Stretch 1 band 10 cm",
+            "how": "Stretch <b>1 band</b> by 10 cm, then let go."
+          },
+          {
+            "label": "2 bands",
+            "s": 10,
+            "n": 2,
+            "res": [118, 121, 124],
+            "pull": "⬅ Stretch 2 bands 10 cm",
+            "how": "Stretch <b>2 bands together</b> by 10 cm, then let go."
+          }
+        ],
+        "obs": "With two rubber bands, the car starts moving at a higher speed and travels a longer distance than with one rubber band.",
+        "con": "By increasing the number of rubber bands, the force exerted by the bands on objects increases (when the stretching power is kept constant). Objects move a longer distance.",
+        "nextId": "b4"
+      }
+    }
+  },
+  "chapter8": {
+    "lesson1": {
+      "doneKey": "d8a",
+      "openKey": "o8a",
+      "end": "c8enda",
+      "pill": "pill8a_",
+      "stages": [
+        {
+          "id": "c8a1",
+          "name": "Rain Mystery"
+        },
+        {
+          "id": "c8a2",
+          "name": "Meet the Soils"
+        },
+        {
+          "id": "c8a3",
+          "name": "Water Escape"
+        },
+        {
+          "id": "c8a4",
+          "name": "Water Race"
+        },
+        {
+          "id": "c8a5",
+          "name": "Kiko's Farm"
+        },
+        {
+          "id": "c8a6",
+          "name": "Apply"
+        }
+      ]
+    },
+    "lesson2": {
+      "doneKey": "d8b",
+      "openKey": "o8b",
+      "end": "c8endb",
+      "pill": "pill8b_",
+      "stages": [
+        {
+          "id": "c8b1",
+          "name": "The Giant Statue"
+        },
+        {
+          "id": "c8b2",
+          "name": "Combining Forces"
+        },
+        {
+          "id": "c8b3",
+          "name": "The Secret of Water"
+        },
+        {
+          "id": "c8b4",
+          "name": "Build the Temple"
+        }
+      ]
+    },
+    "waterRace": {
+      "clay": {
+        "realMs": 12000,
+        "simSec": 120
+      },
+      "sandy": {
+        "realMs": 2000,
+        "simSec": 20
+      }
+    },
+    "statue": {
+      "needWorkers": 5,
+      "templeNeed": {
+        "dry": 5,
+        "wet": 3
+      },
+      "maxWorkers": 6
+    },
+    "music": {
+      "master": 0.9,
+      "delaySec": 0.46,
+      "feedback": 0.36,
+      "lowpass": 1500,
+      "eighthSec": 0.43,
+      "droneHz": 73.42,
+      "scale": [146.83, 155.56, 185, 196, 220, 233.08, 261.63, 293.66],
+      "melody": [
+        7, 5, 4, 5, 3, 4, 5, 3, 2, 3, 4, 2, 1, 2, 0, -1, 7, 6, 5, 4, 5, 4, 3, 5,
+        4, 3, 2, 1, 2, 1, 0, -1
+      ],
+      "pattern": [
+        1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1,
+        1, 0, 1, 0, 1, 1, 0, 0
+      ]
+    },
+    "menuHotspots": {
+      "lesson1": {
+        "x": 498,
+        "y": 282,
+        "w": 398,
+        "h": 254
+      },
+      "lesson2": {
+        "x": 943,
+        "y": 282,
+        "w": 402,
+        "h": 254
+      },
+      "exercise": {
+        "x": 488,
+        "y": 560,
+        "w": 412,
+        "h": 262
+      },
+      "keys": {
+        "x": 943,
+        "y": 560,
+        "w": 412,
+        "h": 262
+      }
+    }
+  },
+  "assets": {
+    "unused": [
+      "bg_chapters.webp",
+      "car_hero.webp",
+      "card_ch6.webp",
+      "card_ch7.webp",
+      "card_ch8.webp",
+      "card_lesson1_ch8.webp",
+      "card_lesson2_ch8.webp",
+      "hands.webp",
+      "launch_pad.webp",
+      "rubber_band.webp",
+      "temple_gate.webp",
+      "wind_hello.webp"
+    ],
+    "first": [
+      "bg_home3d.webp",
+      "home_ch_1.webp",
+      "home_ch_2.webp",
+      "home_ch_3.webp",
+      "home_ch_4.webp",
+      "home_ch_5.webp",
+      "home_ch_6.webp",
+      "home_ch_7.webp",
+      "home_ch_8.webp",
+      "ui_prev.webp",
+      "ui_replay.webp",
+      "ui_home.webp",
+      "ui_next.webp",
+      "ui_snd_on.webp",
+      "ui_snd_off.webp",
+      "ui_full.webp",
+      "ui_lock.webp",
+      "btn3d_blue.webp",
+      "btn3d_green.webp",
+      "btn3d_yellow.webp",
+      "btn3d_white.webp",
+      "bg_lessons.webp",
+      "logo_wind_force.webp",
+      "card_lesson1.webp",
+      "card_lesson2.webp",
+      "card_exercise.webp",
+      "bg_opening.webp",
+      "flag.webp",
+      "fan_stand.webp",
+      "fan_blades.webp",
+      "wind_peek.webp",
+      "toolbox.webp",
+      "logo_wind_rush.webp",
+      "leaf.webp",
+      "mast.webp",
+      "sail_full.webp",
+      "car_body_green.webp",
+      "car_body_blue.webp",
+      "car_body_orange.webp",
+      "wheel.webp",
+      "icon_1.webp",
+      "icon_2.webp",
+      "icon_3.webp",
+      "icon_4.webp",
+      "icon_5.webp",
+      "icon_6.webp",
+      "icon_7.webp",
+      "icon_8.webp"
+    ],
+    "rest": [
+      "axle_rod.webp",
+      "ball.webp",
+      "bg_apply.webp",
+      "bg_apply8.webp",
+      "bg_ch8_lessons.webp",
+      "bg_desert_farm.webp",
+      "bg_football.webp",
+      "bg_garage.webp",
+      "bg_lab7.webp",
+      "bg_lessons7.webp",
+      "bg_maze8.webp",
+      "bg_maze_table.webp",
+      "bg_nile_farm.webp",
+      "bg_playroom.webp",
+      "bg_podium.webp",
+      "bg_race8.webp",
+      "bg_race_lanes.webp",
+      "bg_rain8.webp",
+      "bg_room.webp",
+      "bg_sea.webp",
+      "bg_statue_road.webp",
+      "bg_tennis.webp",
+      "bg_track.webp",
+      "bg_warmup7.webp",
+      "bg_zoom8.webp",
+      "block_top.webp",
+      "box.webp",
+      "boy_pull_rope.webp",
+      "boy_push.webp",
+      "car_yellow.webp",
+      "card_lesson1_ch7.webp",
+      "card_lesson2_ch7.webp",
+      "clay_char.webp",
+      "cloud_rain.webp",
+      "cone_top.webp",
+      "container_empty.webp",
+      "cup_clay.webp",
+      "cup_sand.webp",
+      "curtain_blown.webp",
+      "curtain_left.webp",
+      "curtain_right.webp",
+      "donut.webp",
+      "door_closed.webp",
+      "door_open.webp",
+      "drawer_closed.webp",
+      "drawer_open.webp",
+      "fan_top.webp",
+      "felucca_card_image.webp",
+      "football.webp",
+      "friend_push.webp",
+      "girl_pull.webp",
+      "goal_side.webp",
+      "goal_top.webp",
+      "hook.webp",
+      "ic7_a1.webp",
+      "ic7_a2.webp",
+      "ic7_a3.webp",
+      "ic7_a4.webp",
+      "ic7_a5.webp",
+      "ic7_b1.webp",
+      "ic7_b2.webp",
+      "ic7_b3.webp",
+      "ic7_b4.webp",
+      "keeper_catch.webp",
+      "keeper_ready.webp",
+      "kiko_happy.webp",
+      "kiko_hello.webp",
+      "kiko_pull.webp",
+      "kiko_think.webp",
+      "kiko_tired.webp",
+      "launch_post.webp",
+      "logo_ch7.webp",
+      "logo_ch8.webp",
+      "measuring_tape.webp",
+      "menu8.webp",
+      "munchy_happy.webp",
+      "munchy_hungry.webp",
+      "munchy_sad.webp",
+      "munchy_up.webp",
+      "open8.webp",
+      "paper.webp",
+      "pill8a_1.webp",
+      "pill8a_2.webp",
+      "pill8a_3.webp",
+      "pill8a_4.webp",
+      "pill8a_5.webp",
+      "pill8a_6.webp",
+      "pill8b_1.webp",
+      "pill8b_2.webp",
+      "pill8b_3.webp",
+      "pill8b_4.webp",
+      "pl_clay_grown.webp",
+      "pl_clay_seedling.webp",
+      "pl_sand_grown.webp",
+      "pl_sand_seedling.webp",
+      "pl_sand_wilted.webp",
+      "player_kick.webp",
+      "player_ready.webp",
+      "rope.webp",
+      "rubber_band_stretched.webp",
+      "sail_flat.webp",
+      "sail_large.webp",
+      "sailboat.webp",
+      "sandy_char.webp",
+      "slingshot.webp",
+      "soil_clay_zoom.webp",
+      "soil_sand_zoom.webp",
+      "statue_sled.webp",
+      "stopwatch.webp",
+      "stretchy_flex.webp",
+      "stretchy_hello.webp",
+      "stretchy_long.webp",
+      "stretchy_snap.webp",
+      "stretchy_twin.webp",
+      "tape_roll.webp",
+      "tennis_ball.webp",
+      "tennis_hit.webp",
+      "tennis_ready.webp",
+      "toy_wheels.webp",
+      "tree_outside.webp",
+      "trophy.webp",
+      "water_jar.webp",
+      "wind_blow.webp",
+      "wind_celebrate.webp",
+      "wind_push.webp",
+      "window_closed.webp",
+      "window_open.webp",
+      "worker_pull.webp",
+      "zafarana_card_image.webp"
+    ]
+  }
+}

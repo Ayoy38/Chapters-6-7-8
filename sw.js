@@ -1,10 +1,60 @@
-const V='windrush-1797390772';
-self.addEventListener('install',e=>{self.skipWaiting()});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET'||!e.request.url.startsWith(self.location.origin)) return;
-  const code=/\.(html|js|css)$/.test(new URL(e.request.url).pathname)||e.request.mode==='navigate';
-  e.respondWith(code
-    ? fetch(e.request).then(r=>{const c=r.clone();caches.open(V).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request))
-    : caches.match(e.request).then(m=>m||fetch(e.request).then(r=>{const c=r.clone();caches.open(V).then(x=>x.put(e.request,c));return r})));
+let cacheName = "grade4-science-v2";
+const ready = fetch("./config.json")
+  .then((res) => res.json())
+  .then((cfg) => {
+    cacheName = (cfg.app && cfg.app.cacheName) || cacheName;
+  })
+  .catch(() => {});
+
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    ready.then(() =>
+      caches
+        .keys()
+        .then((keys) =>
+          Promise.all(
+            keys
+              .filter((key) => key !== cacheName)
+              .map((key) => caches.delete(key)),
+          ),
+        )
+        .then(() => self.clients.claim()),
+    ),
+  );
+});
+self.addEventListener("fetch", (event) => {
+  if (
+    event.request.method !== "GET" ||
+    !event.request.url.startsWith(self.location.origin)
+  )
+    return;
+  const path = new URL(event.request.url).pathname;
+  const live =
+    /\.(html|js|css|json)$/.test(path) || event.request.mode === "navigate";
+  event.respondWith(
+    ready.then(() =>
+      live
+        ? fetch(event.request)
+            .then((res) => {
+              const copy = res.clone();
+              caches
+                .open(cacheName)
+                .then((cache) => cache.put(event.request, copy));
+              return res;
+            })
+            .catch(() => caches.match(event.request))
+        : caches.match(event.request).then(
+            (hit) =>
+              hit ||
+              fetch(event.request).then((res) => {
+                const copy = res.clone();
+                caches
+                  .open(cacheName)
+                  .then((cache) => cache.put(event.request, copy));
+                return res;
+              }),
+          ),
+    ),
+  );
 });
